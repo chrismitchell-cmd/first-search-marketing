@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>First Search Marketing · Referral and Loyalty card (6 × 4 in)</title>
+<title>First Search Marketing · Referral and Loyalty card (7 × 5 in)</title>
 <!--
-  Gift box insert, 6 × 4 in landscape, printed both sides.
+  Gift box insert, 7 × 5 in landscape, printed both sides.
   Front: Referral Program (purple panel, like the inside lid). Back: Loyalty Program (white geometric, like the lid).
-  Each side is 6.25 × 4.25 in: 0.125 in bleed on every edge. Keep text inside the dashed safe line (0.3 in from the bleed edge).
+  Each side is 7.25 × 5.25 in: 0.125 in bleed on every edge. Keep text inside the dashed safe line (0.3 in from the bleed edge).
+  The content is laid out at the original 6 × 4 size and scaled up by --zoom to fill the 7 × 5 card.
   Print: open in Chrome > Print > Save as PDF, or run build.js for the print PDF and PNG proofs.
   Add ?guides to the URL to see the trim and safe lines.
 -->
@@ -31,16 +32,18 @@
   --grad-primary: linear-gradient(135deg, #2B0A80 0%, #250762 55%, #200556 100%);
   --glow: radial-gradient(90% 80% at 100% 0%, rgba(50, 153, 213, .55) 0%, transparent 60%);
   --font: "Poppins", sans-serif; --ui: "Inter", sans-serif;
-  --bleed: .125in; --safe: .3in;
+  --bleed: .125in; --safe: .3in; --zoom: 1.24;
 }
-@page { size: 6.25in 4.25in; margin: 0; }
+@page { size: 7.25in 5.25in; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; }
 body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 @media screen { body { display: grid; gap: .4in; justify-content: center; padding: .4in; } }
-.side { position: relative; width: 6.25in; height: 4.25in; overflow: hidden; break-after: page; }
+.side { position: relative; width: 7.25in; height: 5.25in; overflow: hidden; break-after: page; }
 .side:last-child { break-after: auto; }
-.in { position: absolute; inset: var(--safe); display: flex; flex-direction: column; }
+.in { position: absolute; top: var(--safe); left: var(--safe); display: flex; flex-direction: column;
+  width: calc((7.25in - 2 * var(--safe)) / var(--zoom)); height: calc((5.25in - 2 * var(--safe)) / var(--zoom));
+  transform: scale(var(--zoom)); transform-origin: 0 0; }
 .gt { color: transparent; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; }
 .chip { align-self: flex-start; padding: 3.5pt 9pt; border-radius: 99pt; background: var(--grad); font: 700 6.5pt/1 var(--ui); letter-spacing: .16em; color: #fff; }
 .rule { width: .55in; height: 2.6pt; border-radius: 3pt; background: var(--grad); }
@@ -55,7 +58,7 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 .ref .logo { display: block; width: 1in; }
 .ref h1 { margin: 7pt 0 0; font: 800 19pt/1.04 var(--font); letter-spacing: -.01em; }
 .ref .lead { margin: 5pt 0 0; max-width: 3.3in; font: 400 7.2pt/1.45 var(--ui); color: rgba(255, 255, 255, .86); }
-.ref .mid { display: grid; grid-template-columns: 1.7in 1fr; gap: 9pt; margin-top: 9pt; }
+.ref .mid { display: grid; grid-template-columns: 1.7in 1fr; gap: 9pt; margin-top: auto; }
 .bonus { padding: 8pt 10pt; border: 1.6pt solid transparent; border-radius: 12pt;
   background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; color: var(--body); }
 .bonus .n { font: 800 22pt/1 var(--font); letter-spacing: -.02em; }
@@ -93,7 +96,7 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 .loy h1 { margin: 7pt 0 0; font: 800 19pt/1.04 var(--font); letter-spacing: -.01em; color: var(--navy); }
 .loy .lead { margin: 5pt 0 0; font: 400 7.2pt/1.45 var(--ui); color: var(--body); }
 .loy .lead b { font-weight: 600; color: var(--navy); }
-.miles { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6pt; margin-top: 9pt; }
+.miles { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6pt; margin-top: auto; }
 .mile { display: flex; flex-direction: column; border-radius: 12pt; background: #fff; overflow: hidden; box-shadow: 0 6pt 14pt -9pt rgba(37, 7, 98, .45); border: 1pt solid var(--line); }
 .mile .h { padding: 6pt 8pt 5.5pt; color: #fff; }
 .mile .h .yr { font: 800 10.5pt/1 var(--font); letter-spacing: -.01em; }

@@ -43,6 +43,7 @@ TEAM = [
     dict(file='index', name='Chris Mitchell', title='Owner & Digital Partner', email='chris@befirstsearch.com'),
     dict(file='jordyn-reardon', name='Jordyn Reardon', title='Digital Operations Manager', email='jordyn@befirstsearch.com', book=''),
     dict(file='casey-van-zilen', name='Casey Van Zilen', title='Brand Specialist', email='casey@befirstsearch.com', book=''),
+    dict(file='lindsey-mitchell', name='Lindsey Mitchell', title='Social Media Manager', email='lindsey@befirstsearch.com', book=''),
 ]
 
 NAVY = (37, 7, 98); SKY = (50, 153, 213); AQUA = (114, 204, 216); ROYAL = (23, 79, 162); WHITE = (255, 255, 255)
