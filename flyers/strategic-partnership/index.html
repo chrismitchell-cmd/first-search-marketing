@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First Search Marketing · Strategic Marketing Partnership flyer (8.5 × 11 in)</title>
+<!--
+  Two-sided letter flyer. Each side is 8.75 × 11.25 in: 0.125 in bleed on every edge; keep text inside the safe area
+  (0.375 in from the bleed edge). Run build.js for the print PDFs and PNG proofs. Add ?guides to see trim and safe lines.
+-->
+<style>
+@font-face { font-family: "Poppins"; font-weight: 500; src: url(../../gift-box/program-card/fonts/Poppins-Medium.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url(../../gift-box/program-card/fonts/Poppins-SemiBold.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url(../../gift-box/program-card/fonts/Poppins-Bold.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url(../../gift-box/program-card/fonts/Poppins-ExtraBold.ttf); }
+@font-face { font-family: "Inter"; font-weight: 400; src: url(../../gift-box/program-card/fonts/Inter-Regular.otf); }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: italic; src: url(../../gift-box/program-card/fonts/Inter-Italic.otf); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url(../../gift-box/program-card/fonts/Inter-Medium.otf); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url(../../gift-box/program-card/fonts/Inter-SemiBold.otf); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url(../../gift-box/program-card/fonts/Inter-Bold.otf); }
+
+:root {
+  --navy: #250762; --sky: #3299D5; --aqua: #72CCD8; --royal: #174FA2; --sky-ink: #1F78B4;
+  --body: #2F2E36; --muted: #6B6A72; --line: #E3E2EA; --soft: #F4F4F6; --tint: #EEF0F9;
+  --grad: linear-gradient(90deg, #72CCD8 0%, #174FA2 100%);
+  --grad-diag: linear-gradient(120deg, #72CCD8 0%, #174FA2 100%);
+  --grad-text: linear-gradient(90deg, #72CCD8 0%, #3299D5 45%, #174FA2 100%);
+  --grad-primary: linear-gradient(135deg, #2B0A80 0%, #250762 55%, #200556 100%);
+  --glow: radial-gradient(90% 80% at 100% 0%, rgba(50, 153, 213, .55) 0%, transparent 60%);
+  --font: "Poppins", sans-serif; --ui: "Inter", sans-serif;
+  --bleed: .125in; --pad: .5in;            /* side padding from the bleed edge: 0.375 in inside the trim */
+}
+@page { size: 8.75in 11.25in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; }
+body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
+@media screen { body { display: grid; gap: .4in; justify-content: center; padding: .4in; } }
+.side { position: relative; width: 8.75in; height: 11.25in; overflow: hidden; background: #fff; break-after: page; display: flex; flex-direction: column; }
+.side:last-child { break-after: auto; }
+.gt { color: transparent; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; }
+.chip { display: inline-block; padding: 5pt 12pt; border-radius: 99pt; background: var(--grad); font: 700 8pt/1 var(--ui); letter-spacing: .18em; color: #fff; }
+.eb { font: 700 8.5pt/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--sky-ink); }
+.logo-tile { display: inline-block; padding: 9pt 13pt; border: 2pt solid transparent; border-radius: 14pt; background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; }
+.logo-tile img { display: block; width: 1.75in; }
+.stripe { height: 8pt; background: var(--grad); flex: none; }
+
+/* ================= FRONT ================= */
+.hero { position: relative; padding: calc(var(--bleed) + .38in) var(--pad) .38in; background: var(--glow), var(--grad-primary); color: #fff; }
+.hero .top { display: flex; justify-content: space-between; align-items: center; }
+.hero h1 { margin: .3in 0 0; font: 800 46pt/1.02 var(--font); letter-spacing: -.02em; }
+.hero p { margin: 11pt 0 0; max-width: 6.6in; font: 400 12pt/1.5 var(--ui); color: rgba(255, 255, 255, .88); }
+.hero p b { font-weight: 600; color: #fff; }
+.front-body { flex: 1; display: flex; flex-direction: column; padding: .3in var(--pad) 0; background: #fff url(../../assets/img/design/bg-geometric.jpg) right top / cover; }
+.guar { display: grid; grid-template-columns: auto 1fr; gap: 20pt; align-items: center; padding: 14pt 20pt; border: 2.5pt solid transparent; border-radius: 20pt;
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box; box-shadow: 0 14pt 30pt -20pt rgba(37, 7, 98, .45); }
+.guar .seal { display: flex; align-items: center; gap: 14pt; }
+.guar .seal img { width: .85in; height: .85in; }
+.guar .num { font: 800 38pt/1 var(--font); letter-spacing: -.02em; }
+.guar .num small { display: block; margin-top: 3pt; font: 700 8pt/1 var(--ui); letter-spacing: .16em; color: var(--muted); }
+.guar h2 { margin: 0; font: 700 17pt/1.2 var(--font); color: var(--navy); }
+.guar p { margin: 5pt 0 0; font: 400 11pt/1.5 var(--ui); color: var(--body); }
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12pt; margin-top: .22in; }
+.ph { display: flex; flex-direction: column; padding: 14pt 15pt 15pt; border-radius: 18pt; background: #fff; border: 1pt solid var(--line); box-shadow: 0 12pt 26pt -20pt rgba(37, 7, 98, .45); }
+.ph img { width: 34pt; height: 34pt; border-radius: 10pt; object-fit: contain; }
+.ph h3 { margin: 6pt 0 0; font: 700 17pt/1.15 var(--font); color: var(--navy); }
+.ph .eb { margin-top: 9pt; }
+.ph p { margin: 7pt 0 0; font: 400 10pt/1.5 var(--ui); color: var(--body); }
+.ph.grow { background: radial-gradient(260px 200px at 100% 100%, rgba(91, 186, 232, .65), transparent 70%), var(--navy); border-color: transparent; color: #fff; }
+.ph.grow h3 { color: #fff; } .ph.grow .eb { color: var(--aqua); } .ph.grow p { color: rgba(255, 255, 255, .86); }
+.ph.grow img { background: #fff; padding: 3pt; }
+.checks { display: flex; justify-content: center; gap: 22pt; margin: .2in 0 .2in; padding: 0; list-style: none; }
+.checks li { display: flex; align-items: center; gap: 7pt; font: 600 10.5pt/1 var(--font); color: var(--navy); }
+.checks li i { width: 15pt; height: 15pt; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font: 800 normal 8pt/1 var(--font); color: #fff; }
+.offer { display: flex; justify-content: space-between; align-items: center; gap: 18pt; margin: auto 0 .4in; padding: 17pt 22pt; border-radius: 20pt; background: var(--grad-diag); color: #fff;
+  box-shadow: 0 16pt 30pt -18pt rgba(23, 79, 162, .7); }
+.offer .price { font: 800 22pt/1.1 var(--font); letter-spacing: -.01em; }
+.offer .price small { display: block; margin-top: 4pt; font: 500 10pt/1.3 var(--ui); letter-spacing: 0; color: rgba(255, 255, 255, .9); }
+.offer .cta { text-align: right; }
+.offer .btn { display: inline-block; padding: 9pt 16pt; border-radius: 99pt; background: #fff; font: 700 11pt/1 var(--font); color: var(--navy); }
+.offer .contact { margin-top: 6pt; font: 600 10pt/1.2 var(--ui); color: #fff; }
+
+/* ================= BACK ================= */
+.back-head { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--bleed) + .38in) var(--pad) 0; }
+.back-head h1 { margin: 0; font: 800 34pt/1 var(--font); color: var(--navy); letter-spacing: -.02em; }
+.back-head .rule { width: .9in; height: 5pt; margin-top: 10pt; border-radius: 4pt; background: var(--grad); }
+.back-body { flex: 1; display: flex; flex-direction: column; padding: .24in var(--pad) 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; }
+.blk { padding: 13pt 16pt 12pt; border: 2pt solid transparent; border-radius: 18pt; background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box; }
+.blk .bh { display: flex; align-items: center; gap: 10pt; }
+.blk .bh img { width: 32pt; height: 32pt; object-fit: contain; }
+.blk .bh h2 { margin: 2pt 0 0; font: 700 14pt/1.1 var(--font); color: var(--navy); }
+ul.inc { margin: 8pt 0 0; padding: 0; list-style: none; display: grid; gap: 5pt; }
+ul.inc li { position: relative; padding-left: 15pt; font: 400 9.3pt/1.42 var(--ui); color: var(--body); }
+ul.inc li b { font-weight: 600; color: var(--navy); }
+ul.inc li::before { content: ""; position: absolute; left: 0; top: 3pt; width: 7.5pt; height: 7.5pt; border-radius: 2pt; border: 1.4pt solid var(--sky); }
+.growbox { margin-top: 12pt; padding: 14pt 18pt; border-radius: 18pt; color: #fff;
+  background: radial-gradient(420px 260px at 100% 0%, rgba(91, 186, 232, .55), transparent 65%), var(--grad-primary); }
+.growbox .bh { display: flex; align-items: center; gap: 10pt; }
+.growbox .bh img { width: 32pt; height: 32pt; border-radius: 8pt; background: #fff; padding: 2pt; }
+.growbox .eb { color: var(--aqua); }
+.growbox h2 { margin: 2pt 0 0; font: 700 14pt/1.1 var(--font); color: #fff; }
+.growbox ul.inc { grid-template-columns: 1fr 1fr; column-gap: 20pt; }
+.growbox ul.inc li { color: rgba(255, 255, 255, .86); }
+.growbox ul.inc li b { color: #fff; }
+.growbox ul.inc li::before { border-color: var(--aqua); }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12pt; margin: 12pt 0 12pt; }
+.note { padding: 11pt 13pt; border-radius: 14pt; background: var(--soft); border: 1pt solid var(--line); }
+.note h3 { margin: 0; font: 700 11.5pt/1.2 var(--font); color: var(--navy); }
+.note p { margin: 5pt 0 0; font: 400 9.3pt/1.45 var(--ui); color: var(--body); }
+.close { display: grid; grid-template-columns: auto 1fr; gap: 16pt; align-items: center; margin: auto 0 0; padding: 14pt 20pt; border-radius: 20pt;
+  background: var(--glow), var(--grad-primary); color: #fff; }
+.close img { width: .7in; height: .7in; }
+.close h2 { margin: 0; font: 800 14.5pt/1.2 var(--font); }
+.close .row { display: flex; justify-content: space-between; align-items: center; gap: 12pt; margin-top: 8pt; }
+.close .price { font: 500 10.5pt/1.2 var(--ui); color: rgba(255, 255, 255, .9); }
+.close .btn { padding: 8pt 14pt; border-radius: 99pt; background: var(--grad); font: 700 10pt/1 var(--font); color: #fff; white-space: nowrap; }
+.fine { margin: 8pt 0 .3in; font: 400 7.8pt/1.45 var(--ui); color: var(--muted); }
+
+/* print guides (?guides) */
+.guides .side::before { content: ""; position: absolute; inset: var(--bleed); border: .5pt solid #f0f; z-index: 9; pointer-events: none; }
+.guides .side::after { content: ""; position: absolute; inset: .5in .5in; border: .5pt dashed #0bf; z-index: 9; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<!-- ================= FRONT ================= -->
+<section class="side" aria-label="Front">
+  <header class="hero">
+    <div class="top"><span class="logo-tile"><img src="../../assets/img/logo.png" alt="First Search Marketing"></span><span class="chip">STRATEGIC MARKETING PARTNERSHIP</span></div>
+    <h1>Marketing that<br><span class="gt">pays for itself.</span></h1>
+    <p><b>Your marketing department, without the hiring.</b> We build the foundation, launch what brings in leads, then improve it every week. You’ll always know what’s working.</p>
+  </header>
+  <div class="stripe"></div>
+  <div class="front-body">
+    <div class="guar">
+      <div class="seal"><img src="../../assets/img/design/guarantee-seal.webp" alt="FirstSearch Guarantee"><div class="num gt">$30K<small>IN 6 MONTHS</small></div></div>
+      <div><h2>Our guarantee</h2><p>If our work hasn’t generated at least $30,000 in revenue for your business within 6 months, we keep working for free until it does.</p></div>
+    </div>
+    <div class="phases">
+      <div class="ph"><img src="../../assets/img/icons/web.png" alt=""><div class="eb">Month 1</div><h3>Foundation</h3>
+        <p>A brand &amp; positioning workshop, a new website with CRM and conversion tracking, an owner dashboard, and full local SEO setup.</p></div>
+      <div class="ph"><img src="../../assets/img/icons/advertising.webp" alt=""><div class="eb">Month 2</div><h3>Launch</h3>
+        <p>Ads go live, plus a lead magnet with automated follow-up, email marketing, a social strategy and a full brand audit.</p></div>
+      <div class="ph grow"><img src="../../assets/img/icons/growth.webp" alt=""><div class="eb">Months 3–6</div><h3>Grow</h3>
+        <p>Weekly SEO and ad optimization, 5+ new pages a month, 3+ social posts a week, a bi-weekly newsletter and a monthly video report.</p></div>
+    </div>
+    <ul class="checks"><li><i>✓</i>You own everything</li><li><i>✓</i>Clear monthly reporting</li><li><i>✓</i>One team, every channel</li></ul>
+    <div class="offer">
+      <div class="price">$5,000/month · 6 months<small>Limited to a few partners at a time.</small></div>
+      <div class="cta"><span class="btn">Book your strategy call</span><div class="contact">befirstsearch.com · (603) 518-8090</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BACK ================= -->
+<section class="side" aria-label="Back">
+  <div class="back-head">
+    <div><h1>What’s <span class="gt">included</span></h1><div class="rule"></div></div>
+    <span class="logo-tile"><img src="../../assets/img/logo.png" alt="First Search Marketing"></span>
+  </div>
+  <div class="back-body">
+    <div class="two">
+      <div class="blk">
+        <div class="bh"><img src="../../assets/img/icons/web.png" alt=""><div><div class="eb">Month 1</div><h2>Foundation</h2></div></div>
+        <ul class="inc">
+          <li><b>Brand &amp; positioning workshop:</b> who you serve, why you win, and what you say</li>
+          <li><b>New website</b> built on that positioning, with CRM integration and conversion tracking</li>
+          <li><b>Owner dashboard:</b> see what’s working at a glance</li>
+          <li><b>Full local SEO setup:</b> Google Business Profile, citations, reviews and on-page optimization</li>
+        </ul>
+      </div>
+      <div class="blk">
+        <div class="bh"><img src="../../assets/img/icons/advertising.webp" alt=""><div><div class="eb">Month 2</div><h2>Launch</h2></div></div>
+        <ul class="inc">
+          <li><b>Ads live:</b> audiences, creative, copy, video and campaign setup</li>
+          <li><b>Lead generation system:</b> lead magnet, landing page and automated email follow-up</li>
+          <li><b>Email marketing:</b> list cleanup, newsletter design and a content calendar</li>
+          <li><b>Social strategy:</b> audience research, content plan, and month 3 posts ready to go</li>
+          <li><b>Brand audit:</b> consistency across every channel, with fixes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="growbox">
+      <div class="bh"><img src="../../assets/img/icons/growth.webp" alt=""><div><div class="eb">Months 3–6 · Every month</div><h2>Grow</h2></div></div>
+      <ul class="inc">
+        <li><b>SEO:</b> weekly optimizations, a monthly audit, and 5+ new blogs, location or service pages</li>
+        <li><b>Ads:</b> fresh creative, active management and weekly optimization</li>
+        <li><b>Social:</b> 3+ posts per week, created and published</li>
+        <li><b>Email:</b> a bi-weekly newsletter</li>
+        <li><b>One new lead generator:</b> quiz, checklist, guide or automation</li>
+        <li><b>One new brand asset:</b> flyer, mailer, sales deck or internal doc</li>
+        <li><b>Monthly video report:</b> what’s working, what isn’t, and what we’re changing next</li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note"><h3>Month 7 and beyond</h3><p>We keep what worked, cut what didn’t, and run the next 6 months on what we’ve learned.</p></div>
+      <div class="note"><h3>Ad spend</h3><p>Paid directly by you to the ad platforms. It’s separate from your fee and doesn’t count toward the guarantee.</p></div>
+      <div class="note"><h3>You own it all</h3><p>Once the partnership is paid in full, the website, ad accounts, CRM and content are yours.</p></div>
+    </div>
+    <div class="close" style="margin-top:auto">
+      <img src="../../assets/img/design/guarantee-seal.webp" alt="FirstSearch Guarantee">
+      <div><h2>$30K in revenue in 6 months, <span class="gt">or we work free until you get there.</span></h2>
+        <div class="row"><span class="price">$5,000/month · 6-month partnership</span><span class="btn">Book a call: befirstsearch.com · (603) 518-8090</span></div></div>
+    </div>
+    <p class="fine">Guarantee subject to the written partnership requirements provided at signing. Partnerships are offered to qualified businesses after a strategy call.</p>
+  </div>
+  <div class="stripe" style="height:calc(var(--bleed) + 6pt)"></div>
+</section>
+
+<script>if (location.search.includes('guides')) document.documentElement.classList.add('guides');</script>
+</body>
+</html>
