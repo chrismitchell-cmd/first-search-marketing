@@ -2767,3 +2767,40 @@ body .elementor-widget-heading .elementor-heading-title, body .elementor-widget-
   .fs-rside:not(.is-open) > .fs-rgrp { display: none !important; }
   .e-con.fs-rside:not(.is-open) { padding-top: 18px !important; padding-bottom: 18px !important; }
 }
+
+/* ---------- 54. Strategic Marketing Partnership page (templates/partnership/strategic-marketing-partnership) ---------- */
+/* hero: team photo in a gradient frame; offer pills in one row */
+.fs-sp-hero-media { border-radius: 32px; overflow: hidden; border: 6px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #72CCD8, #174FA2) border-box; box-shadow: 0 24px 48px -26px rgba(37, 7, 98, .5); }
+.fs-sp-hero-img img { display: block; width: 100% !important; height: auto; }
+.fs-sp-pills .elementor-icon-list-items { grid-template-columns: repeat(3, auto) !important; justify-content: start; gap: 10px !important; }
+.fs-sp-pills .elementor-icon-list-item { min-height: 0 !important; padding: 9px 14px !important; border-radius: 999px !important; }
+.fs-sp-pills .elementor-icon-list-text { color: #fff !important; font-size: 13.5px !important; line-height: 1.3 !important; white-space: nowrap; }
+.fs-sp-pills .elementor-icon-list-icon { width: 20px !important; height: 20px !important; }
+@media (max-width: 1024px) { .fs-sp-pills .elementor-icon-list-items { grid-template-columns: 1fr !important; } .fs-sp-pills .elementor-icon-list-text { white-space: normal; } }
+/* problem cards: white text on the purple numbered cards */
+.fs-sp-problem .fs-pcard-n .elementor-heading-title { color: #fff !important; font-size: clamp(20px, 1.8vw, 24px) !important; line-height: 1.2 !important; }
+.fs-sp-problem .fs-pcard-n .elementor-widget-text-editor, .fs-sp-problem .fs-pcard-n .elementor-widget-text-editor p { color: rgba(255, 255, 255, .9) !important; }
+/* guarantee (purple section) */
+.fs-sp-seal img { width: 220px !important; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .35)); }
+.fs-sp-gpoints .elementor-icon-list-item { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .18); }
+.fs-sp-gpoints .elementor-icon-list-text { color: #fff !important; font-size: 15px !important; }
+.fs-sp-fine, .fs-sp-fine p { font-size: 13px !important; line-height: 1.55 !important; font-weight: 400 !important; color: rgba(255, 255, 255, .72) !important; }
+/* timeline cards */
+.fs-sp-icon img { border-radius: 12px; }
+.fs-sp-sub, .fs-sp-sub p { font-size: 16px !important; font-weight: 600 !important; color: var(--fs-purple) !important; }
+.fs-sp-list .elementor-icon-list-items { display: grid; gap: 10px; }
+.fs-sp-list .elementor-icon-list-item { align-items: flex-start !important; }
+.fs-sp-list .elementor-icon-list-icon { margin-top: 5px; }
+.fs-sp-list .elementor-icon-list-icon i, .fs-sp-list .elementor-icon-list-icon svg { color: #3299D5 !important; fill: #3299D5 !important; }
+.fs-sp-list .elementor-icon-list-text { color: var(--fs-body) !important; font-size: 15px !important; line-height: 1.5 !important; font-weight: 400 !important; }
+.fs-sp-list .elementor-icon-list-text b { font-weight: 600; color: var(--fs-purple); }
+.fs-sp-phase--grow .elementor-heading-title { color: #fff !important; }
+.fs-sp-phase--grow .fs-eyebrow .elementor-heading-title { color: var(--fs-aqua) !important; }
+.fs-sp-phase--grow .fs-sp-sub, .fs-sp-phase--grow .fs-sp-sub p { color: #fff !important; }
+.fs-sp-phase--grow .fs-sp-icon img { background: #fff; padding: 4px; }
+.fs-sp-phase--grow .fs-sp-list .elementor-icon-list-text { color: rgba(255, 255, 255, .88) !important; }
+.fs-sp-phase--grow .fs-sp-list .elementor-icon-list-text b { color: #fff; }
+.fs-sp-phase--grow .fs-sp-list .elementor-icon-list-icon i, .fs-sp-phase--grow .fs-sp-list .elementor-icon-list-icon svg { color: var(--fs-aqua) !important; fill: var(--fs-aqua) !important; }
+/* month 7 cards: dark text on the white cards inside the purple section */
+.fs-sp-m7card .elementor-heading-title { color: var(--fs-purple) !important; }
+.fs-sp-m7card .elementor-widget-text-editor, .fs-sp-m7card .elementor-widget-text-editor p { color: var(--fs-body) !important; font-size: 16px !important; line-height: 1.55 !important; }

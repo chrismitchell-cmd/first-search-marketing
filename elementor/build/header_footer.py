@@ -27,10 +27,19 @@ def stage_col(k):
 def big_link(title, sub, url):
     return con(linked(title, 'p', 'fs-mm-big-t', url), text(sub, 'fs-mm-big-s'), cls='fs-mm-big fs-card-link', gap_=2, p=pad(12, 14))
 
+# Partnership (added later): made from its own random seed so every other element ID in the header stays the same
+import random as _r
+_st = _r.getstate(); _r.seed('nav:partnership')
+PARTNER_URL = '/strategic-marketing-partnership/'
+panel_partner, partner_item_id = con(p=pad(0)), uid()
+partner_big = big_link('Strategic Marketing Partnership', 'Your marketing department, $30K guaranteed', PARTNER_URL)
+_r.setstate(_st)
+
 panel_about = dd_panel(dd_item('About Us', 'Our story, values and the team behind your marketing', '/about-us/'),
                        dd_item('Why Choose Us', 'How we compare, and the FirstSearch Guarantee', '/why-choose-us/'))
 mega_cta = con(heading('What we do', 'p', 'fs-mm-k'), big_link('All services', '12 services, one system', '/services/'),
                big_link('The FirstSearch Framework', 'Four stages, one customer journey', '/services/#framework'),
+               partner_big,
                button('Let’s Talk!', '/contact-us/', 'fs-mm-btn'), cls='fs-mm-cta', gap_=10, p=pad(24))
 panel_do = con(con(con(*[stage_col(k) for k in SVC], d='row', gap_=26, cls='fs-mm-cols', mobile_col=True), mega_cta,
                    d='row', gap_=30, cls='fs-mm-in', mobile_col=True, p=pad(34, 24, 38, 24)),
@@ -50,6 +59,9 @@ menu = {'id': uid(), 'elType': 'widget', 'widgetType': 'mega-menu', 'settings': 
     'menu_item_title_distance_from_content': px(0), 'menu_toggle_icon_normal': {'value': 'fas fa-bars', 'library': 'fa-solid'},
     '_css_classes': 'fs-nav'},
     'elements': [panel_about, panel_do, panel_grow, panel_contact]}
+# Partnership: top-level link before Contact Us (its ID and panel come from the seeded block above)
+menu['settings']['menu_items'].insert(3, {'_id': partner_item_id, 'item_title': 'Partnership', 'item_dropdown_content': '', 'item_link': _link(PARTNER_URL)})
+menu['elements'].insert(3, panel_partner)
 
 logo = image('assets/img/logo.png', 'fs-hdr-logo', None, 'left', 'First Search Marketing')
 logo['settings'].update({'link_to': 'custom', 'link': _link('/')})
