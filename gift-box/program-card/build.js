@@ -1,7 +1,9 @@
 // Builds the print files for the 7 x 5 in referral / loyalty card.
 //   node build.js        (needs Python 3 with Pillow and img2pdf: pip install img2pdf)
 // Outputs (next to this file):
-//   program-card-print.pdf             2 pages, 7.25 x 5.25 in each (0.125 in bleed), front then back.
+//   program-card-print.pdf             2 pages, exactly 7 x 5 in each (trimmed, no bleed), front then back:
+//                                      the size Vistaprint asks for.
+//   program-card-print-bleed.pdf       the same at 7.25 x 5.25 in (0.125 in bleed), for printers that want bleed.
 //                                      Each page is one 600 dpi image, so gradients, shadows and see-through
 //                                      boxes print exactly as designed in any viewer or print software.
 //   proof-front.png, proof-back.png    trimmed to 7 x 5 in at 300 dpi, for review
@@ -29,13 +31,17 @@ async function shoot(b, dpi, trim, names) {
 import img2pdf, os
 from PIL import Image
 d = ${JSON.stringify(__dirname)}
-pages = []
+bleed, trim = [], []
 for n in ('front', 'back'):
-    src = os.path.join(d, '.print-%s.png' % n); jpg = os.path.join(d, '.print-%s.jpg' % n)
-    Image.open(src).convert('RGB').save(jpg, quality=95, subsampling=0, dpi=(600, 600)); os.remove(src); pages.append(jpg)
-size = (img2pdf.in_to_pt(7.25), img2pdf.in_to_pt(5.25))
-open(os.path.join(d, 'program-card-print.pdf'), 'wb').write(img2pdf.convert(pages, layout_fun=img2pdf.get_layout_fun(size)))
-for f in pages: os.remove(f)
+    src = os.path.join(d, '.print-%s.png' % n); im = Image.open(src).convert('RGB'); os.remove(src)
+    b = os.path.join(d, '.bleed-%s.jpg' % n); t = os.path.join(d, '.trim-%s.jpg' % n)
+    im.save(b, quality=95, subsampling=0, dpi=(600, 600)); bleed.append(b)
+    e = 75                                                   # 0.125 in at 600 dpi
+    im.crop((e, e, im.width - e, im.height - e)).save(t, quality=95, subsampling=0, dpi=(600, 600)); trim.append(t)
+lay = lambda w, h: img2pdf.get_layout_fun((img2pdf.in_to_pt(w), img2pdf.in_to_pt(h)))
+open(os.path.join(d, 'program-card-print.pdf'), 'wb').write(img2pdf.convert(trim, layout_fun=lay(7, 5)))
+open(os.path.join(d, 'program-card-print-bleed.pdf'), 'wb').write(img2pdf.convert(bleed, layout_fun=lay(7.25, 5.25)))
+for f in bleed + trim: os.remove(f)
 `]);
   console.log('built');
 })();
