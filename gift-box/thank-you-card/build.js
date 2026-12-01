@@ -1,10 +1,10 @@
-// Builds the print files for the landscape thank-you card (5.5 x 4.25 in folded, top fold).
+// Builds the print files for the landscape thank-you card (5.5 x 4.3 in folded, top fold).
 //   node build.js        (needs Python 3 with Pillow and img2pdf: pip install img2pdf)
 // Outputs (next to this file):
-//   thank-you-card-print.pdf          2 pages, exactly 5.5 x 8.5 in each, flat (no bleed): outside sheet, then inside sheet.
+//   thank-you-card-print.pdf          2 pages, exactly 5.5 x 8.6 in each, flat (no bleed): outside sheet, then inside sheet.
 //                                     Outside: back on top (upside down, as printers expect for a top fold), front below.
-//   thank-you-card-print-bleed.pdf    the same with 0.125 in bleed on every edge: 5.75 x 8.75 in
-//   thank-you-card-panels.pdf         4 pages, 5.5 x 4.25 in each, every panel the right way up:
+//   thank-you-card-print-bleed.pdf    the same with 0.125 in bleed on every edge: 5.75 x 8.85 in
+//   thank-you-card-panels.pdf         4 pages, 5.5 x 4.3 in each, every panel the right way up:
 //                                     front, inside top (message), inside bottom (note), back. For printers that ask per panel.
 //   proof-outside.png, proof-inside.png, proof-front.png   300 dpi proofs for review
 // Every page is one 600 dpi image, so gradients, shadows and glows print exactly as designed.
@@ -40,7 +40,7 @@ async function panels(b, dpi, list) {
 }
 (async () => {
   const b = await chromium.launch();
-  await sheets(b, 600, false, ['.print-outside.png', '.print-inside.png']);   // full bleed, 3450 x 5250 px
+  await sheets(b, 600, false, ['.print-outside.png', '.print-inside.png']);   // full bleed, 3450 x 5310 px
   await panels(b, 600, [['.front', '.panel-1.png'], ['.msg', '.panel-2.png'], ['.note', '.panel-3.png'], ['.back', '.panel-4.png']]);
   await sheets(b, 300, true, ['proof-outside.png', 'proof-inside.png']);
   await panels(b, 300, [['.front', 'proof-front.png']]);
@@ -60,9 +60,9 @@ lay = lambda w, h: img2pdf.get_layout_fun((img2pdf.in_to_pt(w), img2pdf.in_to_pt
 bleed = [keep('.print-outside.png'), keep('.print-inside.png')]
 trim = [jpg('.print-outside.png', 75), jpg('.print-inside.png', 75)]   # 0.125 in at 600 dpi
 pan = [jpg('.panel-%d.png' % i) for i in (1, 2, 3, 4)]
-open(os.path.join(d, 'thank-you-card-print.pdf'), 'wb').write(img2pdf.convert(trim, layout_fun=lay(5.5, 8.5)))
-open(os.path.join(d, 'thank-you-card-print-bleed.pdf'), 'wb').write(img2pdf.convert(bleed, layout_fun=lay(5.75, 8.75)))
-open(os.path.join(d, 'thank-you-card-panels.pdf'), 'wb').write(img2pdf.convert(pan, layout_fun=lay(5.5, 4.25)))
+open(os.path.join(d, 'thank-you-card-print.pdf'), 'wb').write(img2pdf.convert(trim, layout_fun=lay(5.5, 8.6)))
+open(os.path.join(d, 'thank-you-card-print-bleed.pdf'), 'wb').write(img2pdf.convert(bleed, layout_fun=lay(5.75, 8.85)))
+open(os.path.join(d, 'thank-you-card-panels.pdf'), 'wb').write(img2pdf.convert(pan, layout_fun=lay(5.5, 4.3)))
 for f in bleed + trim + pan: os.remove(f)
 `]);
   console.log('built');
