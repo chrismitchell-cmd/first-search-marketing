@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First Search Marketing · Event notepad (5.5 × 8.5 in)</title>
+<!--
+  One notepad sheet, 5.5 × 8.5 in portrait. The sheet below is 5.75 × 8.75 in: 0.125 in bleed on every edge.
+  Keep text 0.375 in from the bleed edge. Run build.js for the print PDFs and proof. Add ?guides to see trim and safe lines.
+  Notepads are glued along the top edge, so the header leaves room above the logo for the binding.
+-->
+<style>
+@font-face { font-family: "Poppins"; font-weight: 700; src: url(../gift-box/program-card/fonts/Poppins-Bold.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url(../gift-box/program-card/fonts/Poppins-ExtraBold.ttf); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url(../gift-box/program-card/fonts/Inter-Medium.otf); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url(../gift-box/program-card/fonts/Inter-SemiBold.otf); }
+:root {
+  --navy: #250762; --sky: #3299D5; --aqua: #72CCD8; --royal: #174FA2; --sky-ink: #1F78B4; --muted: #6B6A72;
+  --grad: linear-gradient(90deg, #72CCD8 0%, #174FA2 100%);
+  --grad-diag: linear-gradient(120deg, #72CCD8 0%, #174FA2 100%);
+  --grad-primary: linear-gradient(135deg, #2B0A80 0%, #250762 55%, #200556 100%);
+  --font: "Poppins", sans-serif; --ui: "Inter", sans-serif;
+  --bleed: .125in; --safe: .375in;
+}
+@page { size: 5.75in 8.75in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; }
+body { background: #8a8a92; font-family: var(--ui); }
+@media screen { body { display: grid; justify-content: center; padding: .4in; } }
+.sheet { position: relative; width: 5.75in; height: 8.75in; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+
+/* header: purple with the blue glow, logo on the white gradient-bordered tile, glowing */
+.head { position: relative; flex: none; height: calc(var(--bleed) + 1.45in); display: grid; place-items: center; padding-top: calc(var(--bleed) + .12in);
+  background: radial-gradient(70% 120% at 100% 0%, rgba(50, 153, 213, .55) 0%, transparent 62%),
+              radial-gradient(60% 110% at 0% 100%, rgba(114, 204, 216, .25) 0%, transparent 65%), var(--grad-primary); }
+.tile { padding: 9pt 14pt; border: 2pt solid transparent; border-radius: 14pt;
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box;
+  box-shadow: 0 0 0 4pt rgba(114, 204, 216, .18), 0 0 24pt 6pt rgba(50, 153, 213, .55); }
+.tile img { display: block; width: 1.6in; }
+.bar { flex: none; height: 8pt; background: var(--grad); }
+
+/* note area: gradient-framed panel with a label, date line and writing lines */
+.notes { position: relative; flex: 1; margin: .26in var(--safe) .16in; border: 1.6pt solid transparent; border-radius: 14pt;
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box; }
+.notes .top { position: absolute; top: .2in; left: .22in; right: .22in; display: flex; justify-content: space-between; align-items: flex-end; }
+.notes .lab { font: 600 7.5pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
+.notes .date { display: flex; align-items: flex-end; gap: 5pt; font: 600 7.5pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
+.notes .date i { width: 1.05in; border-bottom: .8pt solid #D6D5DE; }
+.notes .lines { position: absolute; top: .34in; left: .22in; right: .22in; bottom: .24in;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(.32in - .6pt), #E6E5EC calc(.32in - .6pt), #E6E5EC .32in); }
+
+/* footer */
+.foot { flex: none; display: flex; justify-content: center; gap: 8pt; padding: 0 var(--safe) calc(var(--bleed) + .2in); font: 500 7.5pt/1 var(--ui); color: var(--muted); }
+.foot b { font-weight: 600; color: var(--navy); }
+.stripe { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bleed) + 5pt); background: var(--grad); }
+
+.guides .sheet::before { content: ""; position: absolute; inset: var(--bleed); border: .5pt solid #f0f; z-index: 9; }
+.guides .sheet::after { content: ""; position: absolute; inset: var(--safe); border: .5pt dashed #0bf; z-index: 9; }
+</style>
+</head>
+<body>
+<section class="sheet" aria-label="Notepad sheet">
+  <header class="head"><span class="tile"><img src="../assets/img/logo.png" alt="First Search Marketing"></span></header>
+  <div class="bar"></div>
+  <div class="notes">
+    <div class="top"><span class="lab">Notes</span><span class="date">Date <i></i></span></div>
+    <div class="lines"></div>
+  </div>
+  <div class="foot"><b>We put your business first.</b><span>befirstsearch.com · (603) 518-8090</span></div>
+  <div class="stripe"></div>
+</section>
+<script>if (location.search.includes('guides')) document.documentElement.classList.add('guides');</script>
+</body>
+</html>
