@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>First Search Marketing · Thank-you card (4.25 × 5.5 in, folded)</title>
 <!--
+  Front: white geometric. Back: purple. Inside: plain white (printed message left, handwritten note right).
   Folded card, 4.25 × 5.5 in closed, 8.5 × 5.5 in open (fold down the middle, portrait panels).
   Page 1, OUTSIDE spread: back (left) | front (right).   Page 2, INSIDE spread: printed message (left) | handwritten note (right).
   Each spread is 8.75 × 5.75 in with 0.125 in bleed. Keep text 0.375 in from the bleed edge and 0.25 in from the fold.
@@ -45,28 +46,28 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 .gt { color: transparent; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; }
 .stripe { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bleed) + 6pt); background: var(--grad); }
 
-/* ---------- FRONT (outside right): purple with the blue glow ---------- */
-.front { background: radial-gradient(90% 70% at 100% 0%, rgba(50, 153, 213, .6) 0%, transparent 62%),
-                     radial-gradient(70% 50% at 0% 100%, rgba(114, 204, 216, .28) 0%, transparent 65%), var(--grad-primary); color: #fff; }
+/* ---------- FRONT (outside right): white with the geometric texture ---------- */
+.front { background: #fff url(../../assets/img/design/bg-geometric.jpg) right center / cover; }
+.front::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,.35)); }
 .front .in { align-items: flex-start; }
-.front .logo { width: 1.35in; }
-.front .eb { margin-top: auto; font: 600 8pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--aqua); }
-.front h1 { margin: 10pt 0 0; font: 800 52pt/.92 var(--font); letter-spacing: -.03em; }
-.front .sub { margin: 12pt 0 0; font: 700 16pt/1.15 var(--font); }
+.front .logo { width: 1.45in; }
+.front .eb { margin-top: auto; font: 600 8pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
+.front h1 { margin: 10pt 0 0; font: 800 52pt/.92 var(--font); letter-spacing: -.03em; color: var(--navy); }
+.front .sub { margin: 12pt 0 0; font: 700 16pt/1.15 var(--font); color: var(--navy); }
 .front .rule { width: .6in; height: 4pt; margin: 14pt 0 auto; border-radius: 3pt; background: var(--grad); }
-.front .pin { position: absolute; right: -.45in; bottom: -.3in; width: 2.1in; opacity: .09; }
 
-/* ---------- BACK (outside left): white geometric ---------- */
-.back { background: #fff url(../../assets/img/design/bg-geometric.jpg) center / cover; }
+/* ---------- BACK (outside left): purple with the blue glow ---------- */
+.back { background: radial-gradient(90% 70% at 0% 0%, rgba(50, 153, 213, .55) 0%, transparent 62%),
+                    radial-gradient(70% 50% at 100% 100%, rgba(114, 204, 216, .25) 0%, transparent 65%), var(--grad-primary); color: #fff; }
 .back .in { align-items: center; justify-content: center; text-align: center; }
 .back .logo { width: 1.7in; }
-.back .tag { margin: 16pt 0 0; font: 800 15pt/1.1 var(--font); color: var(--navy); }
+.back .tag { margin: 16pt 0 0; font: 800 15pt/1.1 var(--font); color: #fff; }
 .back .rule { width: .5in; height: 3pt; margin: 12pt auto 0; border-radius: 3pt; background: var(--grad); }
-.back .contact { margin: 12pt 0 0; font: 500 8.5pt/1.6 var(--ui); color: var(--body); }
+.back .contact { margin: 12pt 0 0; font: 500 8.5pt/1.6 var(--ui); color: rgba(255, 255, 255, .88); }
+.back .pin { position: absolute; left: -.45in; bottom: -.3in; width: 2.1in; opacity: .08; }
 
 /* ---------- INSIDE LEFT: printed message ---------- */
-.msg { background: #fff url(../../assets/img/design/bg-geometric.jpg) left center / cover; }
-.msg::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.92) 70%); }
+.msg { background: #fff; }
 .msg .in { justify-content: center; }
 .msg .eb { font: 600 7.5pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
 .msg h2 { margin: 9pt 0 0; font: 800 21pt/1.05 var(--font); letter-spacing: -.01em; color: var(--navy); }
@@ -96,8 +97,9 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 <!-- ===== OUTSIDE: back | front ===== -->
 <section class="spread" aria-label="Outside">
   <div class="panel left back">
+    <img class="pin" src="../img/pin-white.png" alt="">
     <div class="in">
-      <img class="logo" src="../../assets/img/logo.png" alt="First Search Marketing">
+      <img class="logo" src="../../assets/img/logo-white.png" alt="First Search Marketing">
       <div class="tag">We put your<br><span class="gt">business first.</span></div>
       <div class="rule"></div>
       <div class="contact">befirstsearch.com<br>(603) 518-8090</div>
@@ -105,9 +107,8 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
     <div class="stripe"></div>
   </div>
   <div class="panel right front">
-    <img class="pin" src="../img/pin-white.png" alt="">
     <div class="in">
-      <img class="logo" src="../../assets/img/logo-white.png" alt="First Search Marketing">
+      <img class="logo" src="../../assets/img/logo.png" alt="First Search Marketing">
       <div class="eb">Here’s to a year of wins</div>
       <h1>Thank<br><span class="gt">you.</span></h1>
       <div class="sub">For being part of<br>our story this year.</div>
