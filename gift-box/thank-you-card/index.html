@@ -60,8 +60,11 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
 .back { background: radial-gradient(90% 70% at 0% 0%, rgba(50, 153, 213, .55) 0%, transparent 62%),
                     radial-gradient(70% 50% at 100% 100%, rgba(114, 204, 216, .25) 0%, transparent 65%), var(--grad-primary); color: #fff; }
 .back .in { align-items: center; justify-content: center; text-align: center; }
-.back .logo { width: 1.7in; }
-.back .tag { margin: 16pt 0 0; font: 800 15pt/1.1 var(--font); color: #fff; }
+.back .logo-tile { padding: 12pt 16pt; border: 2pt solid transparent; border-radius: 16pt;
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box;
+  box-shadow: 0 0 0 4pt rgba(114, 204, 216, .18), 0 0 26pt 6pt rgba(50, 153, 213, .55); }
+.back .logo { display: block; width: 1.55in; }
+.back .tag { margin: 20pt 0 0; font: 800 15pt/1.1 var(--font); color: #fff; }
 .back .rule { width: .5in; height: 3pt; margin: 12pt auto 0; border-radius: 3pt; background: var(--grad); }
 .back .contact { margin: 12pt 0 0; font: 500 8.5pt/1.6 var(--ui); color: rgba(255, 255, 255, .88); }
 .back .pin { position: absolute; left: -.45in; bottom: -.3in; width: 2.1in; opacity: .08; }
@@ -99,7 +102,7 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
   <div class="panel left back">
     <img class="pin" src="../img/pin-white.png" alt="">
     <div class="in">
-      <img class="logo" src="../../assets/img/logo-white.png" alt="First Search Marketing">
+      <div class="logo-tile"><img class="logo" src="../../assets/img/logo.png" alt="First Search Marketing"></div>
       <div class="tag">We put your<br><span class="gt">business first.</span></div>
       <div class="rule"></div>
       <div class="contact">befirstsearch.com<br>(603) 518-8090</div>
@@ -111,7 +114,7 @@ body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
       <img class="logo" src="../../assets/img/logo.png" alt="First Search Marketing">
       <div class="eb">Here’s to a year of wins</div>
       <h1>Thank<br><span class="gt">you.</span></h1>
-      <div class="sub">For being part of<br>our story this year.</div>
+      <div class="sub">Looking forward to<br>another year of growth.</div>
       <div class="rule"></div>
     </div>
     <div class="stripe"></div>
