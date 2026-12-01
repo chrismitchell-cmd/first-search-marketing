@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First Search Marketing · Thank-you card (4.25 × 5.5 in, folded)</title>
+<!--
+  Folded card, 4.25 × 5.5 in closed, 8.5 × 5.5 in open (fold down the middle, portrait panels).
+  Page 1, OUTSIDE spread: back (left) | front (right).   Page 2, INSIDE spread: printed message (left) | handwritten note (right).
+  Each spread is 8.75 × 5.75 in with 0.125 in bleed. Keep text 0.375 in from the bleed edge and 0.25 in from the fold.
+  Run build.js for the print PDFs and proofs. Add ?guides to the URL to see trim, fold and safe lines.
+-->
+<style>
+@font-face { font-family: "Poppins"; font-weight: 500; src: url(../program-card/fonts/Poppins-Medium.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url(../program-card/fonts/Poppins-SemiBold.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url(../program-card/fonts/Poppins-Bold.ttf); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url(../program-card/fonts/Poppins-ExtraBold.ttf); }
+@font-face { font-family: "Inter"; font-weight: 400; src: url(../program-card/fonts/Inter-Regular.otf); }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: italic; src: url(../program-card/fonts/Inter-Italic.otf); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url(../program-card/fonts/Inter-Medium.otf); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url(../program-card/fonts/Inter-SemiBold.otf); }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: italic; src: url(../program-card/fonts/Inter-SemiBoldItalic.otf); }
+
+:root {
+  --navy: #250762; --sky: #3299D5; --aqua: #72CCD8; --royal: #174FA2; --sky-ink: #1F78B4;
+  --body: #2F2E36; --muted: #6B6A72; --line: #E3E2EA;
+  --grad: linear-gradient(90deg, #72CCD8 0%, #174FA2 100%);
+  --grad-diag: linear-gradient(120deg, #72CCD8 0%, #174FA2 100%);
+  --grad-text: linear-gradient(90deg, #72CCD8 0%, #3299D5 45%, #174FA2 100%);
+  --grad-primary: linear-gradient(135deg, #2B0A80 0%, #250762 55%, #200556 100%);
+  --font: "Poppins", sans-serif; --ui: "Inter", sans-serif;
+  --bleed: .125in; --safe: .375in;          /* from the bleed edge: 0.25 in inside the trim */
+}
+@page { size: 8.75in 5.75in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; }
+body { background: #8a8a92; font-family: var(--ui); color: var(--body); }
+@media screen { body { display: grid; gap: .4in; justify-content: center; padding: .4in; } }
+.spread { position: relative; width: 8.75in; height: 5.75in; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; break-after: page; }
+.spread:last-child { break-after: auto; }
+.panel { position: relative; overflow: hidden; }
+.in { position: absolute; display: flex; flex-direction: column; }
+/* safe areas: outer edge 0.375 in from the bleed edge, 0.25 in from the fold */
+.left .in { top: var(--safe); bottom: var(--safe); left: var(--safe); right: .25in; }
+.right .in { top: var(--safe); bottom: var(--safe); left: .25in; right: var(--safe); }
+.gt { color: transparent; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; }
+.stripe { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bleed) + 6pt); background: var(--grad); }
+
+/* ---------- FRONT (outside right): purple with the blue glow ---------- */
+.front { background: radial-gradient(90% 70% at 100% 0%, rgba(50, 153, 213, .6) 0%, transparent 62%),
+                     radial-gradient(70% 50% at 0% 100%, rgba(114, 204, 216, .28) 0%, transparent 65%), var(--grad-primary); color: #fff; }
+.front .in { align-items: flex-start; }
+.front .logo { width: 1.35in; }
+.front .eb { margin-top: auto; font: 600 8pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--aqua); }
+.front h1 { margin: 10pt 0 0; font: 800 52pt/.92 var(--font); letter-spacing: -.03em; }
+.front .sub { margin: 12pt 0 0; font: 700 16pt/1.15 var(--font); }
+.front .rule { width: .6in; height: 4pt; margin: 14pt 0 auto; border-radius: 3pt; background: var(--grad); }
+.front .pin { position: absolute; right: -.45in; bottom: -.3in; width: 2.1in; opacity: .09; }
+
+/* ---------- BACK (outside left): white geometric ---------- */
+.back { background: #fff url(../../assets/img/design/bg-geometric.jpg) center / cover; }
+.back .in { align-items: center; justify-content: center; text-align: center; }
+.back .logo { width: 1.7in; }
+.back .tag { margin: 16pt 0 0; font: 800 15pt/1.1 var(--font); color: var(--navy); }
+.back .rule { width: .5in; height: 3pt; margin: 12pt auto 0; border-radius: 3pt; background: var(--grad); }
+.back .contact { margin: 12pt 0 0; font: 500 8.5pt/1.6 var(--ui); color: var(--body); }
+
+/* ---------- INSIDE LEFT: printed message ---------- */
+.msg { background: #fff url(../../assets/img/design/bg-geometric.jpg) left center / cover; }
+.msg::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.92) 70%); }
+.msg .in { justify-content: center; }
+.msg .eb { font: 600 7.5pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
+.msg h2 { margin: 9pt 0 0; font: 800 21pt/1.05 var(--font); letter-spacing: -.01em; color: var(--navy); }
+.msg p { margin: 11pt 0 0; font: 400 9.2pt/1.6 var(--ui); color: var(--body); }
+.msg .rule { width: .5in; height: 3pt; margin-top: 14pt; border-radius: 3pt; background: var(--grad); }
+.msg .from { margin-top: 10pt; font: 600 italic 9pt/1.4 var(--ui); color: var(--navy); }
+.msg .team { margin-top: 3pt; font: 500 7.8pt/1.5 var(--ui); color: var(--muted); }
+
+/* ---------- INSIDE RIGHT: room for the handwritten note ---------- */
+.note { background: #fff; }
+.note .frame { position: absolute; inset: .3in .3in .42in .2in; border: 1.6pt solid transparent; border-radius: 14pt;
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-diag) border-box; }
+.note .head { position: absolute; top: .52in; left: .44in; right: .54in; display: flex; justify-content: space-between; align-items: center; }
+.note .head span { font: 600 7.5pt/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--sky-ink); }
+.note .head img { width: .32in; }
+.note .lines { position: absolute; top: 1.15in; left: .44in; right: .54in; bottom: .78in;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(.36in - .6pt), #E6E5EC calc(.36in - .6pt), #E6E5EC .36in); }
+
+/* print guides (?guides) */
+.guides .spread::before { content: ""; position: absolute; inset: var(--bleed); border: .5pt solid #f0f; z-index: 9; pointer-events: none; }
+.guides .spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: .5pt dashed #f0f; z-index: 9; }
+.guides .in { outline: .5pt dashed #0bf; }
+</style>
+</head>
+<body>
+
+<!-- ===== OUTSIDE: back | front ===== -->
+<section class="spread" aria-label="Outside">
+  <div class="panel left back">
+    <div class="in">
+      <img class="logo" src="../../assets/img/logo.png" alt="First Search Marketing">
+      <div class="tag">We put your<br><span class="gt">business first.</span></div>
+      <div class="rule"></div>
+      <div class="contact">befirstsearch.com<br>(603) 518-8090</div>
+    </div>
+    <div class="stripe"></div>
+  </div>
+  <div class="panel right front">
+    <img class="pin" src="../img/pin-white.png" alt="">
+    <div class="in">
+      <img class="logo" src="../../assets/img/logo-white.png" alt="First Search Marketing">
+      <div class="eb">Here’s to a year of wins</div>
+      <h1>Thank<br><span class="gt">you.</span></h1>
+      <div class="sub">For being part of<br>our story this year.</div>
+      <div class="rule"></div>
+    </div>
+    <div class="stripe"></div>
+  </div>
+</section>
+
+<!-- ===== INSIDE: printed message | handwritten note ===== -->
+<section class="spread" aria-label="Inside">
+  <div class="panel left msg">
+    <div class="in">
+      <div class="eb">A partnership worth celebrating</div>
+      <h2>Here’s to an even<br><span class="gt">brighter 2027.</span></h2>
+      <p>Thank you for trusting First Search Marketing to be part of your journey. Every new customer, every five-star review and every win this year meant as much to us as it did to you.</p>
+      <p>We can’t wait to see what we build together next.</p>
+      <div class="rule"></div>
+      <div class="from">From the entire First Search Marketing team</div>
+      <div class="team">Chris · Jordyn · Casey · Lindsey · Jacob</div>
+    </div>
+    <div class="stripe"></div>
+  </div>
+  <div class="panel right note">
+    <div class="frame"></div>
+    <div class="head"><span>A personal note</span><img src="../../assets/img/logo.png" alt="" style="width:.9in"></div>
+    <div class="lines"></div>
+    <div class="stripe"></div>
+  </div>
+</section>
+
+<script>if (location.search.includes('guides')) document.documentElement.classList.add('guides');</script>
+</body>
+</html>
