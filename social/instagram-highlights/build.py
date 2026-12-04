@@ -27,7 +27,10 @@ def cover(i, w, h):
     cx, cy = w / 2, h / 2
     letter = ITEMS[i][0]
     if letter == '$1M+':
-        im = Image.new('RGB', (w, h), (251, 251, 253)); d = ImageDraw.Draw(im)
+        geo = Image.open(os.path.join(REPO, 'assets/img/design/bg-geometric.jpg')).convert('RGB')   # the white box texture
+        sc = max(w / geo.width, h / geo.height) * 1.15; geo = geo.resize((round(geo.width * sc), round(geo.height * sc)), Image.LANCZOS)
+        im = geo.crop((geo.width - w, (geo.height - h) // 2, geo.width, (geo.height - h) // 2 + h))
+        im = Image.blend(im, Image.new('RGB', (w, h), WHITE), .2); d = ImageDraw.Draw(im)
         # thin gradient ring inside the crop circle, like our gradient-border cards
         ring = Image.new('L', (w, h), 0); r = 470
         ImageDraw.Draw(ring).ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=26)
@@ -38,12 +41,18 @@ def cover(i, w, h):
         m = Image.new('L', (w, h), 0); md = ImageDraw.Draw(m); md.text(centered(md, '$1M+', f_big, cx, cy + 55), '$1M+', font=f_big, fill=255)
         bb = m.getbbox(); txt = Image.new('RGB', (w, h), NAVY); txt.paste(grad(bb[2] - bb[0], bb[3] - bb[1], ((0, SKY), (1, NAVY))), bb[:2]); im.paste(txt, (0, 0), m)
         return im
-    im = grad(w, h)
+    # brand purple with the soft blue glow from the website's dark sections, and the gradient ring
+    im = grad(w, h, ((0, (43, 10, 128)), (.55, NAVY), (1, (32, 5, 86))))
+    glow = Image.new('L', (w, h), 0); ImageDraw.Draw(glow).ellipse([cx + 120, cy - 760, cx + 900, cy + 20], fill=120)
+    im.paste(Image.new('RGB', (w, h), SKY), (0, 0), glow.filter(ImageFilter.GaussianBlur(160)))
+    ring = Image.new('L', (w, h), 0); r = 470
+    ImageDraw.Draw(ring).ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=26)
+    im.paste(grad(w, h), (0, 0), ring)
     # soft white glow behind the letter, then the letter with a gentle shadow (as in the reference)
-    f = ImageFont.truetype(F + 'Poppins-ExtraBold.ttf', 680)
+    f = ImageFont.truetype(F + 'Poppins-ExtraBold.ttf', 600)
     pos = centered(ImageDraw.Draw(im), letter, f, cx, cy + 10)
     sh = Image.new('L', (w, h), 0); ImageDraw.Draw(sh).text((pos[0] + 10, pos[1] + 18), letter, font=f, fill=110)
-    im.paste(Image.new('RGB', (w, h), (12, 30, 90)), (0, 0), sh.filter(ImageFilter.GaussianBlur(14)))
+    im.paste(Image.new('RGB', (w, h), (10, 2, 40)), (0, 0), sh.filter(ImageFilter.GaussianBlur(14)))
     ImageDraw.Draw(im).text(pos, letter, font=f, fill=WHITE)
     return im
 
