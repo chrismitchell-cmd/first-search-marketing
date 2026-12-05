@@ -82,7 +82,7 @@ def service(slug):
     icon = lambda x: f'assets/img/icons/{svc_icon(x).split("/")[-1]}'
     # 3. Sound familiar: gradient icon card + three navy number cards + closing line
     art = con(con(image(icon(slug), 'fs-art-img', None, 'center', ''), cls='fs-art-tile2', justify='center', align='center'),
-              heading(q(s['close'][1]), 'h3', 'fs-art-h', 'center'),
+              heading(q(s['close'][1]), 'p', 'fs-art-h', 'center'),
               text(f'{q(s["close"][0])} We give {lc(name)} a clear job, and a number to hit.', 'fs-art-p', 'center'),
               text('<p>' + ' '.join(f'<span class="fs-plogo-chip fs-art-chip--light">{plogo(k)}</span>' for k in st) + '</p>', 'fs-art-chipw', 'center'),
               cls='fs-gcard fs-art-card', gap_=22, align='center', justify='center', p=pad(40, 28))
@@ -174,7 +174,7 @@ def stage(k):
                    cls='fs-dark fs-here-sec', title='You are here', p={'unit': 'px', 'top': '90', 'right': '24', 'bottom': '90', 'left': '24', 'isLinked': False},
                    s={'padding_mobile': {'unit': 'px', 'top': '56', 'right': '16', 'bottom': '56', 'left': '16', 'isLinked': False}})
     # 3. Signs it's holding you back: big gradient number card + three navy cards with glowing number tiles
-    art = con(heading(str(n), 'p', 'fs-art-bignum', 'center'), heading(q(P['jTitle']), 'h3', 'fs-art-h', 'center'), text(q(P['jLead']), 'fs-art-p', 'center'),
+    art = con(heading(str(n), 'p', 'fs-art-bignum', 'center'), heading(q(P['jTitle']), 'p', 'fs-art-h', 'center'), text(q(P['jLead']), 'fs-art-p', 'center'),
               text(f'<p><span class="fs-art-chip">{plogo(k)}</span></p>', 'fs-art-chipw', 'center'), cls='fs-gcard fs-art-card', gap_=22, align='center', justify='center', p=pad(40, 28))
     pcards = [con(heading(str(i), 'p', 'fs-pn-tile'), con(heading(q(h), 'h3', 'fs-pn-h'), text(q(t), 'fs-pn-p'), gap_=8, cls='fs-pn-txt'),
                   d='row', gap_=26, align='center', mobile_col=False, cls='fs-pn-card', p=pad(26)) for i, (h, t) in enumerate(P['weak'], 1)]
