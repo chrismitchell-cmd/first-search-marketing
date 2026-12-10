@@ -1,0 +1,467 @@
+"""Rebuilds the B-roll of "FSM Dec - Reel 6" (Progressive Dental Care story) in the First Search brand.
+
+    python3 broll.py SOURCE.mov OUT.mp4          full reel
+    python3 broll.py SOURCE.mov --stills DIR     key frames only, for review
+
+Chris's on-camera parts, the audio and the script are untouched. From 8.77 s to 70.07 s (the B-roll) every frame is
+replaced by new branded graphics, and the captions are redrawn word for word, with the same timing and style
+(Poppins Bold caps, active word in blue) so they match the captions in the on-camera parts.
+"""
+import os, sys, math, subprocess
+from functools import lru_cache
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+F = os.path.join(REPO, 'gift-box/program-card/fonts/')
+A = os.path.join(REPO, 'assets/img/')
+W, H, FPS = 1080, 1920, 30
+F0, F1 = 263, 2102            # first and last+1 source frame of the B-roll (8.767 s, 70.067 s)
+FADE = 8                      # frames of cross-fade into and out of the on-camera parts
+
+PURPLE, DEEP, SKY, AQUA, ROYAL = (37, 7, 98), (26, 4, 70), (50, 153, 213), (114, 204, 216), (23, 79, 162)
+WHITE, INK, LILAC, CAPBLUE = (255, 255, 255), (47, 46, 54), (227, 224, 242), (72, 152, 212)
+
+def font(name, size): return ImageFont.truetype(F + name, size)
+PB, PX, PS, IM, IS = 'Poppins-Bold.ttf', 'Poppins-ExtraBold.ttf', 'Poppins-SemiBold.ttf', 'Inter-Medium.otf', 'Inter-SemiBold.otf'
+
+# ---------------------------------------------------------------- helpers
+def ease(t): t = max(0., min(1., t)); return 1 - (1 - t) ** 3
+def ramp(t, a, d=.35): return ease((t - a) / d)
+def lerp(a, b, k): return a + (b - a) * k
+
+def hgrad(w, h, stops=((0, AQUA), (1, ROYAL)), diag=False):
+    g = Image.new('RGB', (w, h)); px = g.load()
+    for y in range(h):
+        for x in range(w):
+            t = (x / max(1, w - 1)) * .65 + (y / max(1, h - 1)) * .35 if diag else x / max(1, w - 1)
+            for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+                if p0 <= t <= p1:
+                    k = (t - p0) / (p1 - p0 or 1); px[x, y] = tuple(round(a + (b - a) * k) for a, b in zip(c0, c1)); break
+    return g
+
+def rmask(w, h, r):
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], r, fill=255); return m
+
+def gcard(w, h, r=40, bw=8, fill=WHITE):
+    """White card with our aqua-to-royal gradient border (the website's gradient-frame card)."""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    im.paste(hgrad(w, h, diag=True), (0, 0), rmask(w, h, r))
+    im.paste(Image.new('RGB', (w - 2 * bw, h - 2 * bw), fill), (bw, bw), rmask(w - 2 * bw, h - 2 * bw, r - bw))
+    return im
+
+def shadowed(im, blur=30, dy=22, alpha=120):
+    """Element with a soft dark shadow under it (on the purple background)."""
+    pad = blur * 2; w, h = im.size
+    out = Image.new('RGBA', (w + 2 * pad, h + 2 * pad + dy), (0, 0, 0, 0))
+    sh = Image.new('L', out.size, 0); sh.paste(im.split()[3].point(lambda v: v * alpha // 255), (pad, pad + dy))
+    out.paste(Image.new('RGBA', out.size, (8, 1, 30, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(blur)))
+    out.alpha_composite(im, (pad, pad)); return out, pad
+
+def text_img(s, f, fill, spacing=0):
+    b = f.getbbox(s); im = Image.new('RGBA', (b[2] - b[0] + 4 + spacing * len(s), b[3] - b[1] + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if spacing:
+        x = 0
+        for ch in s: d.text((x - b[0], -b[1] + 2), ch, font=f, fill=fill); x += d.textlength(ch, font=f) + spacing
+    else: d.text((-b[0] + 2, -b[1] + 2), s, font=f, fill=fill)
+    return im
+
+def grad_text(s, f, stops=((0, AQUA), (.5, SKY), (1, ROYAL))):
+    m = text_img(s, f, WHITE); g = hgrad(m.width, m.height, stops).convert('RGBA'); g.putalpha(m.split()[3]); return g
+
+def chip(label, light=False):
+    f = font(IS, 30); t = text_img(label.upper(), f, PURPLE if light else WHITE, spacing=5)
+    w, h = t.width + 64, 66
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    if light: im.paste(Image.new('RGB', (w, h), WHITE), (0, 0), rmask(w, h, 33))
+    else: im.paste(hgrad(w, h), (0, 0), rmask(w, h, 33))
+    im.alpha_composite(t, (32, (h - t.height) // 2)); return im
+
+def plogo(stage, size=96, first=SKY, rest=WHITE):
+    """first + stage name, the framework's logotype: Poppins ExtraBold, lower case."""
+    f = font(PX, size); a = text_img('first', f, first); b = text_img(stage, f, rest)
+    im = Image.new('RGBA', (a.width + b.width - 6, max(a.height, b.height)), (0, 0, 0, 0)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, (a.width - 6, 0)); return im
+
+def contain(path, w, h):
+    im = Image.open(path).convert('RGBA'); im.thumbnail((w, h), Image.LANCZOS); return im
+
+def framed(path, w, h, r=44, bw=10):
+    """Photo filling a w x h frame with the gradient border."""
+    ph = Image.open(path).convert('RGB'); s = max((w - 2 * bw) / ph.width, (h - 2 * bw) / ph.height)
+    ph = ph.resize((math.ceil(ph.width * s), math.ceil(ph.height * s)), Image.LANCZOS)
+    ox, oy = (ph.width - (w - 2 * bw)) // 2, (ph.height - (h - 2 * bw)) // 2; ph = ph.crop((ox, oy, ox + w - 2 * bw, oy + h - 2 * bw))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.paste(hgrad(w, h, diag=True), (0, 0), rmask(w, h, r))
+    im.paste(ph, (bw, bw), rmask(w - 2 * bw, h - 2 * bw, r - bw)); return im
+
+def icon_tile(name, label, size=200):
+    """White tile with the sky ring and glow (website icon tiles), our icon inside, label under it."""
+    t = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    t.paste(Image.new('RGB', (size, size), SKY), (0, 0), rmask(size, size, 44))
+    t.paste(Image.new('RGB', (size - 12, size - 12), WHITE), (6, 6), rmask(size - 12, size - 12, 38))
+    ic = contain(A + 'icons/' + name, int(size * .62), int(size * .62)); t.alpha_composite(ic, ((size - ic.width) // 2, (size - ic.height) // 2))
+    glow = Image.new('RGBA', (size + 80, size + 80), (0, 0, 0, 0)); gm = Image.new('L', glow.size, 0)
+    ImageDraw.Draw(gm).rounded_rectangle([40, 40, 40 + size, 40 + size], 44, fill=150)
+    glow.paste(Image.new('RGBA', glow.size, SKY + (255,)), (0, 0), gm.filter(ImageFilter.GaussianBlur(22))); glow.alpha_composite(t, (40, 40))
+    lab = text_img(label, font(PS, 34), WHITE)
+    out = Image.new('RGBA', (max(glow.width, lab.width), glow.height + lab.height - 10), (0, 0, 0, 0))
+    out.alpha_composite(glow, ((out.width - glow.width) // 2, 0)); out.alpha_composite(lab, ((out.width - lab.width) // 2, glow.height - 18)); return out
+
+def stars(n_full, size=56, gap=10, on=(246, 183, 34), off=(205, 203, 214)):
+    """Row of five stars; n_full can be fractional."""
+    w = 5 * size + 4 * gap; im = Image.new('RGBA', (w, size), (0, 0, 0, 0))
+    def star(cx, cy, r):
+        return [(cx + (r if k % 2 == 0 else r * .45) * math.cos(math.pi / 2 * 3 + k * math.pi / 5), cy + (r if k % 2 == 0 else r * .45) * math.sin(math.pi / 2 * 3 + k * math.pi / 5)) for k in range(10)]
+    base = Image.new('L', (w, size), 0); d = ImageDraw.Draw(base)
+    for i in range(5): d.polygon(star(i * (size + gap) + size / 2, size / 2 + 2, size / 2), fill=255)
+    im.paste(Image.new('RGBA', (w, size), off + (255,)), (0, 0), base)
+    fx = int(n_full * size + int(n_full) * gap) if n_full < 5 else w
+    m = Image.new('L', (w, size), 0); m.paste(base.crop((0, 0, fx, size)), (0, 0)); im.paste(Image.new('RGBA', (w, size), on + (255,)), (0, 0), m); return im
+
+# ---------------------------------------------------------------- background
+@lru_cache(None)
+def background():
+    bg = hgrad(W, H, ((0, (43, 10, 128)), (.55, PURPLE), (1, (30, 5, 82))), diag=True)
+    glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).ellipse([380, -520, 1500, 600], fill=150)
+    bg.paste(Image.new('RGB', (W, H), SKY), (0, 0), glow.filter(ImageFilter.GaussianBlur(220)))
+    g2 = Image.new('L', (W, H), 0); ImageDraw.Draw(g2).ellipse([-500, 1300, 500, 2300], fill=70)
+    bg.paste(Image.new('RGB', (W, H), AQUA), (0, 0), g2.filter(ImageFilter.GaussianBlur(220)))
+    lines = Image.new('L', (W, H), 0); d = ImageDraw.Draw(lines)
+    for x in range(-H, W, 260): d.line([(x, H), (x + H, 0)], fill=16, width=2); d.line([(x, 0), (x + H, H)], fill=10, width=2)
+    bg.paste(Image.new('RGB', (W, H), WHITE), (0, 0), lines)
+    bg.paste(hgrad(W, 14), (0, H - 14))
+    return bg.convert('RGBA')
+
+# ---------------------------------------------------------------- framework wheel with one stage lit
+WHEEL = 660
+SECTORS = {'thought': (-90, 27), 'choice': (27, 157), 'referral': (157, 270)}
+@lru_cache(None)
+def wheel(stage):
+    w = Image.open(A + 'framework-wheel.webp').convert('RGBA').resize((WHEEL, WHEEL), Image.LANCZOS)
+    c = WHEEL / 2; dim = Image.new('L', (WHEEL, WHEEL), 0); d = ImageDraw.Draw(dim)
+    d.ellipse([2, 2, WHEEL - 3, WHEEL - 3], fill=165)
+    if stage == 'brand':
+        r = WHEEL * .19; d.ellipse([c - r, c - r, c + r, c + r], fill=0)
+    else:
+        a0, a1 = SECTORS[stage]; d.pieslice([2, 2, WHEEL - 3, WHEEL - 3], a0, a1, fill=0)
+        r = WHEEL * .19; d.ellipse([c - r, c - r, c + r, c + r], fill=165)
+    dim = Image.composite(dim, Image.new('L', dim.size, 0), w.split()[3])
+    lit = w.copy(); lit.paste(Image.new('RGBA', w.size, PURPLE + (255,)), (0, 0), dim)
+    halo = Image.new('RGBA', (WHEEL + 160, WHEEL + 160), (0, 0, 0, 0)); hm = Image.new('L', halo.size, 0)
+    ImageDraw.Draw(hm).ellipse([80, 80, 80 + WHEEL, 80 + WHEEL], fill=140)
+    halo.paste(Image.new('RGBA', halo.size, SKY + (255,)), (0, 0), hm.filter(ImageFilter.GaussianBlur(40)))
+    return w, lit, halo
+
+# ---------------------------------------------------------------- captions (same words and timing as the original)
+CAPS = [  # (start s, words, times each word lights up)
+    (8.767, 'STRATEGY WE USED', (8.5, 8.6, 8.767)),
+    (8.9, 'PROGRESSIVE DENTAL CARE', (8.9, 9.6, 9.9)), (10.2, 'ALREADY HAD A', (10.2, 10.5, 10.7)),
+    (10.9, 'GREAT TEAM', (10.9, 11.5)), (11.7, 'AND A LOYAL', (11.7, 11.85, 12.0)), (12.2, 'PATIENT BASE', (12.2, 12.65)),
+    (13.1, 'BUT THEY HAD', (13.1, 13.25, 13.38)), (13.5, 'A HUGE OPPORTUNITY', (13.5, 13.6, 14.0)),
+    (14.7, 'TO GROW THROUGH', (14.7, 14.95, 15.2)), (15.6, 'DIGITAL MARKETING', (15.6, 16.1)), (16.6, '', ()),
+    (16.7, 'WE STARTED WITH', (16.7, 17.4, 17.5)), (17.7, 'FIRST BRAND', (17.7, 18.1)),
+    (18.5, 'REBUILDING THEIR FOUNDATION', (18.5, 19.05, 19.4)), (20.0, 'WITH A NEW', (20.0, 20.15, 20.3)), (20.5, 'LOGO', (20.5,)),
+    (21.1, 'A NEW WEBSITE', (21.1, 21.4, 21.6)), (22.3, 'AND THE SYSTEMS', (22.3, 22.55, 22.8)), (23.1, 'TO UNDERSTAND', (23.1, 23.35)),
+    (23.7, 'WHERE THEIR LEADS', (23.7, 24.0, 24.35)), (24.7, 'WERE ACTUALLY COMING', (24.7, 25.0, 25.35)), (25.7, 'FROM', (25.7,)),
+    (26.3, 'NEXT WE FOCUSED', (26.3, 26.75, 27.2)), (27.7, 'ON GETTING THEM', (27.7, 27.9, 28.15)), (28.4, 'IN FRONT OF', (28.4, 28.55, 28.72)),
+    (28.9, 'MORE POTENTIAL PATIENTS', (28.9, 29.4, 29.9)), (30.4, '', ()), (30.5, 'THROUGH SEO ADVERTISING', (30.5, 31.0, 31.6)),
+    (32.6, 'AND SOCIAL MEDIA', (32.6, 33.05, 33.5)), (34.0, 'THEIR AVERAGE GOOGLE', (34.0, 34.7, 34.8)),
+    (35.5, 'MAPS RANKING WENT', (35.5, 35.8, 36.05)), (36.3, 'FROM 17TH TO SECOND', (36.3, 37.3, 37.6, 37.75)),
+    (38.3, 'AND THEIR AVERAGE', (38.3, 38.5, 38.75)), (39.1, 'SOCIAL MEDIA VIEWS', (39.1, 39.55, 40.0)),
+    (40.4, 'GREW FROM 110', (40.4, 40.9, 41.35)), (41.8, 'TO OVER 1,000', (41.8, 42.3, 42.8)), (43.3, 'BUT GETTING MORE', (43.3, 43.6, 43.9)),
+    (44.2, 'EYES ON THEIR', (44.2, 44.5, 44.6)), (44.7, 'BUSINESS WAS ONLY', (44.7, 45.05, 45.35)), (45.6, 'PART OF IT', (45.6, 45.9, 46.2)),
+    (46.5, 'THROUGH FIRST CHOICE', (46.5, 46.85, 47.2)), (47.6, 'WE TURNED THAT', (47.6, 47.8, 48.0)), (48.2, 'VISIBILITY', (48.2,)), (49.0, '', ()),
+    (49.1, 'INTO MORE THAN', (49.1, 49.35, 49.6)), (49.8, 'EIGHT TIMES THEIR', (49.8, 50.1, 50.4)),
+    (50.7, 'ORIGINAL MONTHLY DIGITAL', (50.7, 51.25, 51.8)), (52.3, 'LEADS', (52.3,)), (52.8, '', ()),
+    (52.9, 'WE ALSO WANTED', (52.9, 53.2, 53.7)), (54.0, 'THEIR ONLINE REPUTATION', (54.0, 54.4, 54.8)),
+    (55.2, 'TO REFLECT THE', (55.2, 55.55, 55.9)), (56.3, 'QUALITY OF CARE', (56.3, 56.7, 57.1)), (57.5, 'THEY PROVIDE', (57.5, 57.95)), (58.4, '', ()),
+    (58.6, 'THROUGH FIRST REFERRAL', (58.6, 59.0, 59.4)), (59.9, 'THEIR GOOGLE REVIEWS', (59.9, 60.35, 60.8)),
+    (61.2, 'GREW FROM 75', (61.2, 61.7, 62.2)), (62.8, 'TO OVER 235', (62.8, 63.1, 63.5)), (65.2, 'AND THEIR RATING', (65.2, 65.5, 65.85)),
+    (66.2, 'INCREASED FROM 4.6', (66.2, 66.9, 67.5)), (68.1, 'TO 4.9 STARS', (68.1, 68.5, 68.9)), (69.6, '', ()),
+]
+CAP_TOP = 1201
+@lru_cache(None)
+def caption_img(words, hi):
+    f = font(PB, 48); ws = words.split(); sp = f.getlength(' ')
+    widths = [f.getlength(w) for w in ws]; total = sum(widths) + sp * (len(ws) - 1)
+    im = Image.new('RGBA', (W, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = (W - total) / 2
+    asc = f.getbbox('H')[1]; y = 40 - asc
+    sh = Image.new('L', (W, 140), 0); ds = ImageDraw.Draw(sh); xx = x
+    for w_, wd in zip(ws, widths): ds.text((xx + 3, y + 5), w_, font=f, fill=230); xx += wd + sp
+    im.paste(Image.new('RGBA', (W, 140), (6, 2, 24, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(5)))
+    for i, (w_, wd) in enumerate(zip(ws, widths)):
+        d.text((x, y), w_, font=f, fill=CAPBLUE if i == hi else WHITE); x += wd + sp
+    return im
+def caption_at(t):
+    cur = None
+    for c in CAPS:
+        if t + 1e-6 >= c[0]: cur = c
+    if not cur or not cur[1]: return None
+    hi = 0
+    for i, tt in enumerate(cur[2]):
+        if t + 1e-6 >= tt: hi = i
+    return caption_img(cur[1], hi)
+
+# ---------------------------------------------------------------- scenes
+def put(canvas, im, cx, cy, t, start, mode='rise', d=.4):
+    """Animate an element in at `start` (rise / pop / fade), centred on (cx, cy)."""
+    k = ramp(t, start, d)
+    if k <= 0: return
+    if mode == 'pop':
+        s = lerp(.82, 1, k) if k < 1 else 1
+        if s != 1: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.BILINEAR)
+        dy = 0
+    else: dy = int(lerp(40, 0, k)) if mode == 'rise' else 0
+    if k < 1: im = im.copy(); im.putalpha(im.split()[3].point(lambda v: int(v * k)))
+    canvas.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2 + dy)))
+
+@lru_cache(None)
+def S():
+    """Every element the scenes use, built once."""
+    e = {}
+    # 1 client intro
+    tile = gcard(820, 300, 44); lg = contain(A + 'case/progressive-dental-logo-new.webp', 680, 210)
+    tile.alpha_composite(lg, ((820 - lg.width) // 2, (300 - lg.height) // 2)); e['client_tile'] = shadowed(tile)[0]
+    e['chip_story'] = chip('Client story')
+    e['place'] = text_img('South Portland, ME  ·  Dental practice', font(IM, 40), LILAC)
+    # 2 practice photo + pills
+    e['clinic'] = shadowed(framed(os.path.join(HERE, 'clinic.jpg'), 900, 600))[0]
+    e['pill_team'] = chip('Great team', light=True); e['pill_pat'] = chip('Loyal patients', light=True)
+    before = gcard(560, 210, 34); d = ImageDraw.Draw(before)
+    d.text((40, 30), 'BEFORE', font=font(IS, 26), fill=SKY)
+    d.text((40, 70), '12', font=font(PX, 84), fill=PURPLE); d.text((170, 104), 'digital leads a month', font=font(IM, 30), fill=INK)
+    e['before12'] = shadowed(before)[0]
+    # 3 digital marketing icons
+    e['icons_dm'] = [icon_tile('seo.webp', 'SEO'), icon_tile('advertising.webp', 'Advertising'), icon_tile('social.webp', 'Social Media'), icon_tile('lead-gen.webp', 'Lead Gen')]
+    # stage labels
+    for k, job in (('brand', 'Build the foundation'), ('thought', 'Get found first'), ('choice', 'Get chosen'), ('referral', 'Get referred')):
+        lab = plogo(k, 104); sub = text_img(job, font(PS, 42), AQUA)
+        im = Image.new('RGBA', (max(lab.width, sub.width), lab.height + sub.height + 10), (0, 0, 0, 0))
+        im.alpha_composite(lab, ((im.width - lab.width) // 2, 0)); im.alpha_composite(sub, ((im.width - sub.width) // 2, lab.height + 10)); e['label_' + k] = im
+    # 4b logo before -> after
+    old = gcard(620, 220, 36, fill=(236, 236, 240)); lo = contain(A + 'case/progressive-dental-logo-old.webp', 520, 170)
+    lo2 = Image.new('RGBA', lo.size, (0, 0, 0, 0)); lo2.alpha_composite(lo); old.alpha_composite(lo2, ((620 - lo.width) // 2, (220 - lo.height) // 2))
+    e['logo_old'] = shadowed(old)[0]
+    new = gcard(840, 300, 44); ln = contain(A + 'case/progressive-dental-logo-new.webp', 700, 210); new.alpha_composite(ln, ((840 - ln.width) // 2, (300 - ln.height) // 2))
+    e['logo_new'] = shadowed(new)[0]
+    e['tag_old'] = chip('Before', light=True); e['tag_new'] = chip('New brand')
+    # 4c website
+    site = gcard(900, 720, 40); d = ImageDraw.Draw(site)
+    d.rounded_rectangle([8, 8, 891, 80], 32, fill=(240, 240, 246)); d.rectangle([8, 50, 891, 80], fill=(240, 240, 246))
+    for i, col in enumerate(((255, 95, 87), (255, 189, 46), (40, 201, 64))): d.ellipse([40 + i * 34, 33, 60 + i * 34, 53], fill=col)
+    d.rounded_rectangle([150, 28, 760, 60], 16, fill=WHITE)
+    hero = hgrad(884, 420, ((0, (31, 62, 118)), (1, (54, 102, 168))), diag=True); site.paste(hero, (8, 82))
+    ln = contain(A + 'case/progressive-dental-logo-new.webp', 300, 96); wl = Image.new('RGBA', (ln.width + 40, ln.height + 24), (255, 255, 255, 235))
+    wl.putalpha(rmask(wl.width, wl.height, 16)); wl.alpha_composite(ln, (20, 12)); site.alpha_composite(wl, (40, 110))
+    hd = text_img('Comprehensive Dental Care', font(PB, 50), WHITE); site.alpha_composite(hd, ((900 - hd.width) // 2, 270))
+    d.rounded_rectangle([250, 360, 440, 420], 30, fill=(246, 183, 34)); d.rounded_rectangle([470, 360, 660, 420], 30, outline=WHITE, width=3)
+    b1 = text_img('Book a visit', font(IS, 26), PURPLE); site.alpha_composite(b1, (345 - b1.width // 2, 375))
+    b2 = text_img('Our services', font(IS, 26), WHITE); site.alpha_composite(b2, (565 - b2.width // 2, 375))
+    q = text_img('High Quality Service For You', font(PB, 40), PURPLE); site.alpha_composite(q, ((900 - q.width) // 2, 545))
+    for i in range(3): d.rounded_rectangle([70 + i * 270, 615, 290 + i * 270, 680], 18, fill=(238, 240, 249))
+    e['site'] = shadowed(site)[0]
+    # 4d lead sources (the practice's real lead-source numbers from the original card)
+    e['src_card'] = gcard(900, 600, 40)
+    e['sources'] = [('Google Business Profile', 35), ('Website forms and booking', 33), ('Google Ads', 30), ('Social media', 2)]
+    e['chip_sys'] = chip('CRM + analytics')
+    # 5 thought channels
+    e['icons_th'] = [icon_tile('seo.webp', 'SEO', 170), icon_tile('advertising.webp', 'Advertising', 170), icon_tile('social.webp', 'Social Media', 170)]
+    # 6 maps
+    e['map_before'] = framed(os.path.join(HERE, 'map-before.jpg'), 560, 564, 36, 8)
+    e['map_after'] = framed(os.path.join(HERE, 'map-after-part.jpg'), 720, 400, 36, 8)
+    e['tag_before'] = chip('Before', light=True); e['tag_now'] = chip('Now')
+    e['rank_card'] = gcard(760, 300, 40)
+    # 7 social
+    e['social_card'] = gcard(860, 640, 44)
+    e['social_icon'] = icon_tile('social.webp', '', 150)
+    # 8 choice icons + 8x
+    e['icons_ch'] = [icon_tile('lead-gen.webp', 'Lead Gen', 170), icon_tile('automation.webp', 'Automation', 170), icon_tile('advertising.webp', 'Advertising', 170)]
+    e['eight_card'] = gcard(860, 720, 48)
+    # 9 referral stars
+    e['star_card'] = gcard(760, 220, 40)
+    # 10 reviews
+    e['rev_before'] = gcard(860, 300, 40, fill=(241, 241, 245)); e['rev_now'] = gcard(860, 340, 40)
+    return e
+
+def scene_intro(c, t, e):
+    put(c, e['chip_story'], W / 2, 330, t, 8.77)
+    put(c, e['client_tile'], W / 2, 640, t, 8.78, 'pop', .45)
+    put(c, e['place'], W / 2, 900, t, 9.2)
+
+def scene_clinic(c, t, e):
+    put(c, e['clinic'], W / 2, 640, t, 10.9, 'pop', .45)
+    put(c, e['pill_team'], 330, 1010, t, 11.0, 'pop'); put(c, e['pill_pat'], 730, 1010, t, 11.8, 'pop')
+    put(c, e['before12'], W / 2, 1420, t, 13.55, 'rise')
+
+def scene_digital(c, t, e):
+    ics = e['icons_dm']; pos = [(330, 470), (750, 470), (330, 860), (750, 860)]
+    for i, (im, (x, y)) in enumerate(zip(ics, pos)): put(c, im, x, y, t, 14.75 + i * .18, 'pop', .35)
+
+def wheel_scene(c, t, e, stage, t0, t_lit, extra=None):
+    w, lit, halo = wheel(stage); k = ramp(t, t0, .6)
+    if k <= 0: return
+    ang = lerp(-25, 0, k); kl = ramp(t, t_lit, .45)
+    base = Image.blend(w, lit, kl) if 0 < kl < 1 else (lit if kl >= 1 else w)
+    im = base.rotate(ang, Image.BICUBIC) if ang else base
+    if k < 1: im = im.copy(); im.putalpha(im.split()[3].point(lambda v: int(v * k)))
+    hk = halo.copy(); hk.putalpha(hk.split()[3].point(lambda v: int(v * k * .9))); c.alpha_composite(hk, (int(W / 2 - hk.width / 2), int(560 - hk.height / 2)))
+    c.alpha_composite(im, (int(W / 2 - im.width / 2), int(560 - im.height / 2)))
+    put(c, e['label_' + stage], W / 2, 1015, t, t_lit, 'rise')
+
+def scene_brand(c, t, e):
+    wheel_scene(c, t, e, 'brand', 16.7, 17.7)
+
+def scene_logo(c, t, e):
+    put(c, e['tag_old'], W / 2, 260, t, 20.0); put(c, e['logo_old'], W / 2, 430, t, 20.0, 'pop')
+    put(c, e['tag_new'], W / 2, 690, t, 20.45); put(c, e['logo_new'], W / 2, 900, t, 20.45, 'pop', .45)
+
+def scene_site(c, t, e):
+    put(c, e['site'], W / 2, 680, t, 21.15, 'rise', .5)
+
+def scene_sources(c, t, e):
+    put(c, e['chip_sys'], W / 2, 290, t, 22.35)
+    k = ramp(t, 22.45, .45)
+    if k <= 0: return
+    card = e['src_card'].copy(); d = ImageDraw.Draw(card)
+    d.text((54, 46), 'Where new-patient leads come from', font=font(PB, 40), fill=PURPLE)
+    for i, (name, n) in enumerate(e['sources']):
+        y = 150 + i * 106; kb = ramp(t, 23.0 + i * .25, .9)
+        d.text((54, y), name, font=font(IM, 32), fill=INK)
+        d.rounded_rectangle([54, y + 50, 780, y + 72], 11, fill=(236, 238, 246))
+        bw = int(726 * n / 35 * kb)
+        if bw > 22: card.paste(hgrad(bw, 22), (54, y + 50), rmask(bw, 22, 11))
+        num = str(round(n * kb)); d.text((800, y + 30), num, font=font(PB, 40), fill=PURPLE)
+    sc, _ = shadowed(card); put(c, sc, W / 2, 720, t, 22.45, 'rise')
+
+def scene_thought(c, t, e):
+    wheel_scene(c, t, e, 'thought', 26.3, 26.6)
+    for i, (im, tt) in enumerate(zip(e['icons_th'], (31.0, 31.6, 32.6))): put(c, im, 250 + i * 290, 1430, t, tt, 'pop')
+
+def scene_maps(c, t, e):
+    k = ramp(t, 34.05, .45)
+    card = e['rank_card'].copy(); d = ImageDraw.Draw(card)
+    d.text((48, 40), 'AVERAGE GOOGLE MAPS RANK', font=font(IS, 28), fill=SKY)
+    kr = ease((t - 36.3) / 1.4)
+    rank = round(lerp(17, 2, kr))
+    num = grad_text('#%d' % rank, font(PX, 150)) if rank == 2 else text_img('#%d' % rank, font(PX, 150), PURPLE)
+    card.alpha_composite(num, (48, 92))
+    if rank == 2:
+        old = text_img('was #17', font(PS, 40), (150, 148, 160)); card.alpha_composite(old, (360, 180))
+    sc, _ = shadowed(card); put(c, sc, W / 2, 400, t, 34.05, 'pop')
+    show_after = t >= 37.3
+    kb = 1 - ramp(t, 37.3, .3); ka = ramp(t, 37.3, .35)
+    if kb > 0:
+        im = e['map_before'].copy()
+        if kb < 1: im.putalpha(im.split()[3].point(lambda v: int(v * kb)))
+        put(c, im, W / 2, 880, t, 34.3, 'rise')
+        if kb >= 1: put(c, e['tag_before'], 330, 625, t, 34.4)
+    if ka > 0:
+        put(c, e['map_after'], W / 2, 860, t, 37.3, 'pop'); put(c, e['tag_now'], 270, 700, t, 37.4)
+
+def scene_social(c, t, e):
+    k = ramp(t, 39.15, .45)
+    if k <= 0: return
+    card = e['social_card'].copy(); d = ImageDraw.Draw(card)
+    card.alpha_composite(e['social_icon'], (40, 20))
+    d.text((260, 70), 'SOCIAL MEDIA VIEWS', font=font(IS, 30), fill=SKY)
+    d.text((260, 112), 'per post', font=font(IM, 30), fill=(120, 118, 130))
+    kc = ease((t - 41.8) / 1.0); val = round(lerp(110, 1000, kc))
+    big = (grad_text('1,000+', font(PX, 150)) if kc >= 1 else text_img(f'{val:,}', font(PX, 150), PURPLE))
+    card.alpha_composite(big, ((860 - big.width) // 2, 215))
+    # before / after bars
+    kb = ramp(t, 40.4, .6); ka = ramp(t, 41.8, 1.0)
+    d.text((60, 440), 'Before', font=font(IS, 30), fill=INK); d.text((60, 520), 'Now', font=font(IS, 30), fill=INK)
+    d.rounded_rectangle([200, 446, 800, 476], 15, fill=(236, 238, 246)); d.rounded_rectangle([200, 526, 800, 556], 15, fill=(236, 238, 246))
+    b1 = int(600 * .11 * kb); b2 = int(600 * ka)
+    if b1 > 30: card.paste(Image.new('RGB', (b1, 30), (190, 188, 205)), (200, 446), rmask(b1, 30, 15))
+    if b2 > 30: card.paste(hgrad(b2, 30), (200, 526), rmask(b2, 30, 15))
+    sc, _ = shadowed(card); put(c, sc, W / 2, 720, t, 39.15, 'pop')
+
+def scene_choice(c, t, e):
+    wheel_scene(c, t, e, 'choice', 43.3, 46.5)
+    for i, (im, tt) in enumerate(zip(e['icons_ch'], (47.6, 47.85, 48.1))): put(c, im, 250 + i * 290, 1430, t, tt, 'pop')
+
+def scene_eight(c, t, e):
+    k = ramp(t, 49.85, .45)
+    if k <= 0: return
+    card = e['eight_card'].copy(); d = ImageDraw.Draw(card)
+    d.text((60, 52), 'MONTHLY DIGITAL LEADS', font=font(IS, 30), fill=SKY)
+    ke = ramp(t, 49.85, .6); n = 1 + round(7 * ke)
+    big = grad_text(f'{n}x', font(PX, 300)); card.alpha_composite(big, ((860 - big.width) // 2, 105))
+    # 12 -> 100+
+    kn = ease((t - 50.7) / 1.4); v = round(lerp(12, 100, kn))
+    l = text_img('12', font(PX, 110), (160, 158, 172)); card.alpha_composite(l, (120, 500))
+    d.rounded_rectangle([300, 556, 400, 574], 9, fill=SKY); d.polygon([(390, 535), (440, 565), (390, 595)], fill=SKY)   # arrow
+    r = grad_text('100+' if kn >= 1 else str(v), font(PX, 110)); card.alpha_composite(r, (460, 500))
+    d.text((120, 640), 'before', font=font(IM, 30), fill=(140, 138, 150)); d.text((470, 640), 'leads a month now', font=font(IM, 30), fill=(140, 138, 150))
+    sc, _ = shadowed(card); put(c, sc, W / 2, 680, t, 49.85, 'pop')
+
+def scene_referral(c, t, e):
+    wheel_scene(c, t, e, 'referral', 52.9, 52.95)
+    kn = max(0, min(5, (t - 54.0) / 0.5))
+    if kn > 0:
+        card = e['star_card'].copy(); s = stars(kn, 84, 16); card.alpha_composite(s, ((760 - s.width) // 2, (220 - s.height) // 2))
+        put(c, shadowed(card)[0], W / 2, 1450, t, 54.0, 'pop')
+
+def scene_reviews(c, t, e):
+    def card(base, label, rating, n_reviews, n_stars, now=False):
+        im = base.copy(); d = ImageDraw.Draw(im)
+        d.text((56, 40), label, font=font(IS, 28), fill=SKY)
+        d.text((56, 84), 'Progressive Dental Care', font=font(PB, 40), fill=PURPLE)
+        rt = grad_text(rating, font(PX, 104)) if now else text_img(rating, font(PX, 104), (150, 148, 165))
+        im.alpha_composite(rt, (56, 140)); s = stars(n_stars, 56, 10); im.alpha_composite(s, (56 + rt.width + 28, 172))
+        d.text((56, 268 if now else 236), n_reviews, font=font(IM, 32), fill=INK); return im
+    put(c, shadowed(card(e['rev_before'], 'BEFORE · LATE 2025', '4.6', '75 Google reviews', 4.6))[0], W / 2, 450, t, 59.95, 'pop')
+    if t >= 61.2:
+        kr = ease((t - 62.8) / 1.2); n = round(lerp(75, 239, kr))
+        kq = ease((t - 66.2) / 1.8); rating = '%.1f' % lerp(4.6, 4.9, kq)
+        ks = lerp(4.6, 5, ramp(t, 68.1, .6))
+        put(c, shadowed(card(e['rev_now'], 'NOW', rating, f'{n} Google reviews', ks, True))[0], W / 2, 850, t, 61.25, 'pop')
+
+SCENES = [(8.767, 10.9, scene_intro), (10.9, 14.7, scene_clinic), (14.7, 16.7, scene_digital), (16.7, 20.0, scene_brand),
+          (20.0, 21.1, scene_logo), (21.1, 22.3, scene_site), (22.3, 26.3, scene_sources), (26.3, 34.0, scene_thought),
+          (34.0, 39.1, scene_maps), (39.1, 43.3, scene_social), (43.3, 49.8, scene_choice), (49.8, 52.9, scene_eight),
+          (52.9, 59.9, scene_referral), (59.9, 70.1, scene_reviews)]
+XF = .2   # cross-fade between scenes
+
+def render(t, captions=True):
+    e = S(); out = background().copy()
+    for a, b, fn in SCENES:
+        if a - XF <= t < b + XF:
+            layer = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(layer, t, e)
+            k = min(1, (t - a + XF) / XF if t < a else 1, (b + XF - t) / XF if t > b else 1)
+            if k < 1: layer.putalpha(layer.split()[3].point(lambda v: int(v * k)))
+            out.alpha_composite(layer)
+    if captions:
+        cap = caption_at(t)
+        if cap: out.alpha_composite(cap, (0, CAP_TOP - 40))
+    return out
+
+def main():
+    src = sys.argv[1]
+    if sys.argv[2] == '--stills':
+        os.makedirs(sys.argv[3], exist_ok=True)
+        for t in [float(x) for x in sys.argv[4].split(',')]: render(t).convert('RGB').save(os.path.join(sys.argv[3], '%05.2f.png' % t))
+        return
+    out = sys.argv[2]; f_in, f_out = F0 - FADE, F1 + FADE
+    off = f_in / FPS
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-i', src,
+           '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+           '-filter_complex', f'[1:v]setpts=PTS-STARTPTS+{off}/TB[ov];[0:v][ov]overlay=eof_action=pass:format=auto[v]',
+           '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for f in range(f_in, f_out):
+        t = f / FPS
+        if f < F0:                      # fade in over the end of the on-camera part
+            im = render(F0 / FPS, captions=False); a = (f - f_in + 1) / (FADE + 1)
+        elif f >= F1:                   # fade out into the next on-camera part
+            im = render((F1 - 1) / FPS, captions=False); a = 1 - (f - F1 + 1) / (FADE + 1)
+        else: im, a = render(t), 1
+        if a < 1: im.putalpha(int(255 * a))
+        p.stdin.write(im.tobytes())
+        if f % 150 == 0: print('frame', f, '/', f_out, flush=True)
+    p.stdin.close(); p.wait(); print('done', out)
+
+if __name__ == '__main__':
+    main()
