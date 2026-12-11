@@ -527,6 +527,41 @@ def clean_box(t, box):
     png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', SRC[0], '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
     fr = Image.open(io.BytesIO(png)).convert('RGBA'); out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(fr.crop(box), box[:2]); return out
 
+CARD_PURPLE, CARD_AQUA = (36, 5, 96), (156, 250, 250)
+@lru_cache(None)
+def end_card_base():
+    """The original end card, rebuilt at its exact place: aqua glow frame, purple bar, photo, handle."""
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).rounded_rectangle([150, 1086, 931, 1269], 44, outline=255, width=14)
+    im.paste(Image.new('RGBA', (W, H), (110, 220, 240, 255)), (0, 0), glow.filter(ImageFilter.GaussianBlur(14)))
+    ring = Image.new('L', (W, H), 0); ImageDraw.Draw(ring).rounded_rectangle([150, 1086, 931, 1269], 44, outline=255, width=9)
+    im.paste(Image.new('RGBA', (W, H), CARD_AQUA + (255,)), (0, 0), ring)
+    ImageDraw.Draw(im).rounded_rectangle([158, 1094, 923, 1261], 38, fill=(26, 3, 70, 255))   # inside the frame: covers the original card while it animates in
+    ImageDraw.Draw(im).rounded_rectangle([176, 1110, 906, 1245], 26, fill=CARD_PURPLE + (255,))
+    return im
+@lru_cache(None)
+def end_avatar():
+    src_ = Image.open(A + 'team/chris.webp').convert('RGBA'); bgc = Image.new('RGBA', src_.size, (226, 228, 234, 255)); bgc.alpha_composite(src_)
+    ph = bgc.convert('RGB'); s_ = min(ph.width, ph.height); ph = ph.crop((0, 0, s_, s_)).resize((90, 90), Image.LANCZOS)
+    out = Image.new('RGBA', (100, 100), (0, 0, 0, 0)); m = Image.new('L', (100, 100), 0); ImageDraw.Draw(m).ellipse([0, 0, 99, 99], fill=255)
+    out.paste(Image.new('RGBA', (100, 100), (90, 170, 230, 255)), (0, 0), m)
+    m2 = Image.new('L', (90, 90), 0); ImageDraw.Draw(m2).ellipse([0, 0, 89, 89], fill=255); out.paste(ph, (5, 5), m2); return out
+@lru_cache(None)
+def end_badge():
+    D = 92; out = Image.new('RGBA', (D, D), (0, 0, 0, 0)); m = Image.new('L', (D, D), 0); ImageDraw.Draw(m).ellipse([0, 0, D - 1, D - 1], fill=255)
+    out.paste(hgrad(D, D, ((0, SKY), (1, ROYAL)), diag=True), (0, 0), m); d = ImageDraw.Draw(out)
+    d.ellipse([28, 22, 50, 44], outline=WHITE, width=5); d.arc([18, 46, 60, 84], 200, 340, fill=WHITE, width=5)
+    d.line([(62, 30), (62, 50)], fill=WHITE, width=5); d.line([(52, 40), (72, 40)], fill=WHITE, width=5); return out
+def end_card(t):
+    im = end_card_base().copy()   # fully opaque from its first frame, so the baked card never shows through
+    if t >= 88.95: put(im, end_avatar(), 245, 1178, t, 88.95, 'pop', .2)
+    if t >= 89.35: put(im, text_img('@firstsearchmktg', font('Poppins-Medium.ttf', 26), (225, 222, 240)), 418, 1140, t, 89.35, 'fade', .2)
+    full = 'Follow For Digital Marketing Tips'; n = int(len(full) * max(0., min(1., (t - 89.8) / .9)))
+    if n:
+        tx = text_img(full[:n], font(PS, 34), WHITE); im.alpha_composite(tx, (322, 1166))
+    if t >= 90.75: put(im, end_badge(), 898, 1258, t, 90.75, 'pop', .2)
+    return im
+
 def pop_cover(canvas, im, cx, cy, k):
     """Cover an old graphic: starts slightly larger, so the old one never shows around it."""
     s = lerp(1.06, 1, k)
@@ -538,7 +573,7 @@ def _static(name): return {'logo': logo_tile, 'leads': leads_card, 'follow': fol
                            'box100': lambda: stat_box('AFTER', '100+', True), 'to': to_badge}[name]()
 
 def aroll_overlay(t):
-    if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7): return None
+    if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7 or 88.66 <= t): return None
     o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if 1.0 <= t < 3.0:   # "help a local dental practice": Progressive's logo
         k = ramp(t, 1.05, .35); kout = 1 - ramp(t, 2.72, .13)
@@ -561,7 +596,12 @@ def aroll_overlay(t):
         if cap: layer.alpha_composite(cap, (0, 990 - 40))
         if kout < 1: layer.putalpha(layer.split()[3].point(lambda v: int(v * kout)))
         o.alpha_composite(layer)
-    return o   # the follow card at the end stays the original one
+    if 88.70 <= t < 89.17: o.alpha_composite(clean_box(88.62, (140, 1266, 990, 1306)))   # the old card's bar animating in below the frame
+    if t >= 88.66:        # original-style follow card, drawn over the baked one; captions moved just above it
+        o.alpha_composite(end_card(t))
+        cap = caps_from(FOLLOW_CAPS, t)
+        if cap: o.alpha_composite(cap, (0, 1000 - 40))
+    return o
 
 # ---------------------------------------------------------------- split-screen test (graphics on top, Chris below)
 SPLIT = [False]
