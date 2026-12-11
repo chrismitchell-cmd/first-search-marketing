@@ -538,7 +538,7 @@ def _static(name): return {'logo': logo_tile, 'leads': leads_card, 'follow': fol
                            'box100': lambda: stat_box('AFTER', '100+', True), 'to': to_badge}[name]()
 
 def aroll_overlay(t):
-    if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7 or 88.65 <= t): return None
+    if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7): return None
     o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if 1.0 <= t < 3.0:   # "help a local dental practice": Progressive's logo
         k = ramp(t, 1.05, .35); kout = 1 - ramp(t, 2.72, .13)
@@ -561,13 +561,66 @@ def aroll_overlay(t):
         if cap: layer.alpha_composite(cap, (0, 990 - 40))
         if kout < 1: layer.putalpha(layer.split()[3].point(lambda v: int(v * kout)))
         o.alpha_composite(layer)
-    if t >= 88.65:        # follow card, captions moved above it
-        pop_cover(o, shadowed(_static('follow'), 26, 16, 110)[0], W / 2, 1170 + 8, ramp(t, 88.66, .15))
-        cap = caps_from(FOLLOW_CAPS, t)
-        if cap: o.alpha_composite(cap, (0, 960 - 40))
-    return o
+    return o   # the follow card at the end stays the original one
+
+# ---------------------------------------------------------------- split-screen test (graphics on top, Chris below)
+SPLIT = [False]
+SEAM = 1200                       # graphics above, Chris below
+@lru_cache(None)
+def audio_levels():
+    """Loudness of the voice for each video frame, 0..1 (drives the waveform)."""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', SRC[0], '-ac', '1', '-ar', '44100', '-f', 's16le', '-'], capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32); n = 44100 // FPS
+    rms = np.sqrt(np.array([np.mean(a[i:i + n] ** 2) for i in range(0, len(a) - n, n)]) + 1)
+    rms = rms / np.percentile(rms, 97); return np.clip(rms, 0, 1)
+@lru_cache(None)
+def chris_still():
+    im = Image.open(A + 'design/chris-cutout.webp').convert('RGBA'); s = 650 / im.height
+    return im.resize((round(im.width * s), 650), Image.LANCZOS)
+@lru_cache(None)
+def split_base():
+    bg = background().copy()
+    glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).ellipse([140, SEAM + 120, 940, SEAM + 920], fill=150)
+    bg.paste(Image.new('RGBA', (W, H), SKY + (255,)), (0, 0), glow.filter(ImageFilter.GaussianBlur(120)))
+    return bg
+def waveform(level, t, side):
+    """Rounded gradient bars beside Chris that move with his voice."""
+    im = Image.new('RGBA', (260, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(im); n = 9
+    for i in range(n):
+        k = abs(math.sin(t * 7.3 + i * 1.7 + side)) * .6 + .4
+        h = max(14, int(180 * level * k * (1 - abs(i - n / 2) / n * .8)))
+        x = 8 + i * 28; bar = hgrad(16, h, ((0, AQUA), (1, ROYAL)))
+        im.paste(bar, (x, 100 - h // 2), rmask(16, h, 8))
+    return im
+def split_frame(t, captions=True):
+    out = split_base().copy()
+    g = render(t, captions=False)
+    top = g.crop((0, 170, W, 1600)); s = (SEAM - 40) / top.height
+    top = top.resize((round(W * s), SEAM - 40), Image.LANCZOS)
+    mask = Image.new('L', top.size, 255)                        # soften the left / right edges into the background
+    for x in range(40): ImageDraw.Draw(mask).line([(x, 0), (x, top.height)], fill=int(255 * x / 40)); ImageDraw.Draw(mask).line([(top.width - 1 - x, 0), (top.width - 1 - x, top.height)], fill=int(255 * x / 40))
+    top.putalpha(Image.composite(top.split()[3], Image.new('L', top.size, 0), mask))
+    out.alpha_composite(top, ((W - top.width) // 2, 20))
+    out.paste(hgrad(W, 10), (0, SEAM))                          # gradient seam, like the website header stripe
+    ch = chris_still(); z = 1 + .07 * max(0., min(1., (t - F0 / FPS) / ((F1 - F0) / FPS)))   # slow push-in
+    ch = ch.resize((round(ch.width * z), round(ch.height * z)), Image.LANCZOS)
+    out.alpha_composite(ch, ((W - ch.width) // 2, H - ch.height))
+    lv = audio_levels(); f = min(int(t * FPS), len(lv) - 1); level = float(lv[f])
+    out.alpha_composite(waveform(level, t, 0), (34, SEAM + 290)); out.alpha_composite(waveform(level, t, 2.1), (W - 294, SEAM + 290))
+    out.paste(hgrad(W, 14), (0, H - 14))
+    if captions:
+        cap = caption_at(t)
+        if cap:                                                  # caption in a purple pill on the seam
+            bb = cap.getbbox(); pw, ph = bb[2] - bb[0] + 70, 84
+            pill = Image.new('RGBA', (pw, ph), (0, 0, 0, 0)); pill.paste(hgrad(pw, ph, diag=True), (0, 0), rmask(pw, ph, 42))
+            pill.paste(hgrad(pw - 8, ph - 8, ((0, (43, 10, 128)), (1, PURPLE)), diag=True), (4, 4), rmask(pw - 8, ph - 8, 38))
+            out.alpha_composite(pill, ((W - pw) // 2, SEAM + 5 - ph // 2))
+            out.alpha_composite(cap, (0, SEAM + 5 - (bb[1] + bb[3]) // 2))
+    return out
 
 def main():
+    if '--split' in sys.argv: SPLIT[0] = True; sys.argv.remove('--split')
     src = sys.argv[1]; SRC[0] = src
     if sys.argv[2] == '--stills':
         os.makedirs(sys.argv[3], exist_ok=True)
@@ -575,7 +628,7 @@ def main():
             fr = Image.open(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', src, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout and __import__('io').BytesIO(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', src, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout)).convert('RGBA')
             ov = aroll_overlay(t)
             if ov: fr.alpha_composite(ov)
-            if F0 <= t * FPS < F1: fr = render(t)
+            if F0 <= t * FPS < F1: fr = split_frame(t) if SPLIT[0] else render(t)
             fr.convert('RGB').save(os.path.join(sys.argv[3], '%05.2f.png' % t))
         return
     out = sys.argv[2]
@@ -589,9 +642,10 @@ def main():
     for f in range(n):
         t = f / FPS; im = aroll_overlay(t)
         if F0 - FADE <= f < F1 + FADE:
-            if f < F0: b_, a = render(F0 / FPS, captions=False), (f - (F0 - FADE) + 1) / (FADE + 1)
-            elif f >= F1: b_, a = render((F1 - 1) / FPS, captions=False), 1 - (f - F1 + 1) / (FADE + 1)
-            else: b_, a = render(t), 1
+            R_ = split_frame if SPLIT[0] else render
+            if f < F0: b_, a = R_(F0 / FPS, captions=False), (f - (F0 - FADE) + 1) / (FADE + 1)
+            elif f >= F1: b_, a = R_((F1 - 1) / FPS, captions=False), 1 - (f - F1 + 1) / (FADE + 1)
+            else: b_, a = R_(t), 1
             if a < 1: b_.putalpha(b_.split()[3].point(lambda v: int(v * a)))
             im = b_ if im is None else Image.alpha_composite(im, b_)
         p.stdin.write(blank if im is None else im.tobytes())
