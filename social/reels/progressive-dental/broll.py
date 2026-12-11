@@ -227,9 +227,9 @@ def S():
     # 2 practice photo + pills
     e['clinic'] = shadowed(framed(os.path.join(HERE, 'clinic.jpg'), 900, 600))[0]
     e['pill_team'] = chip('Great team', light=True); e['pill_pat'] = chip('Loyal patients', light=True)
-    before = gcard(560, 210, 34); d = ImageDraw.Draw(before)
+    before = gcard(640, 210, 34); d = ImageDraw.Draw(before)
     d.text((40, 30), 'BEFORE', font=font(IS, 26), fill=SKY)
-    d.text((40, 70), '12', font=font(PX, 84), fill=PURPLE); d.text((170, 104), 'digital leads a month', font=font(IM, 30), fill=INK)
+    d.text((40, 70), '12', font=font(PX, 84), fill=PURPLE); d.text((170, 104), 'digital marketing leads/month', font=font(IM, 28), fill=INK)
     e['before12'] = shadowed(before)[0]
     # 3 digital marketing icons
     e['icons_dm'] = [icon_tile('seo.webp', 'SEO'), icon_tile('advertising.webp', 'Advertising'), icon_tile('social.webp', 'Social Media'), icon_tile('lead-gen.webp', 'Lead Gen')]
@@ -388,12 +388,13 @@ def scene_eight(c, t, e):
     d.text((60, 52), 'MONTHLY DIGITAL LEADS', font=font(IS, 30), fill=SKY)
     ke = ramp(t, 49.85, .6); n = 1 + round(7 * ke)
     big = grad_text(f'{n}x', font(PX, 300)); card.alpha_composite(big, ((860 - big.width) // 2, 105))
-    # 12 -> 100+
+    # 12 to 100+
     kn = ease((t - 50.7) / 1.4); v = round(lerp(12, 100, kn))
-    l = text_img('12', font(PX, 110), (160, 158, 172)); card.alpha_composite(l, (120, 500))
-    d.rounded_rectangle([300, 556, 400, 574], 9, fill=SKY); d.polygon([(390, 535), (440, 565), (390, 595)], fill=SKY)   # arrow
-    r = grad_text('100+' if kn >= 1 else str(v), font(PX, 110)); card.alpha_composite(r, (460, 500))
-    d.text((120, 640), 'before', font=font(IM, 30), fill=(140, 138, 150)); d.text((470, 640), 'leads a month now', font=font(IM, 30), fill=(140, 138, 150))
+    d.text((150, 470), 'BEFORE', font=font(IS, 26), fill=(140, 138, 150)); d.text((520, 470), 'AFTER', font=font(IS, 26), fill=SKY)
+    l = text_img('12', font(PX, 110), (160, 158, 172)); card.alpha_composite(l, (150, 505))
+    to = text_img('to', font(PS, 50), SKY); card.alpha_composite(to, (370, 545))
+    r = grad_text('100+' if kn >= 1 else str(v), font(PX, 110)); card.alpha_composite(r, (520, 505))
+    f = text_img('digital marketing leads/month', font(IM, 32), (110, 108, 122)); card.alpha_composite(f, ((860 - f.width) // 2, 650))
     sc, _ = shadowed(card); put(c, sc, W / 2, 680, t, 49.85, 'pop')
 
 def scene_referral(c, t, e):
@@ -437,30 +438,132 @@ def render(t, captions=True):
         if cap: out.alpha_composite(cap, (0, CAP_TOP - 40))
     return out
 
+# ---------------------------------------------------------------- on-camera parts: new graphics over the old ones
+def logo_tile():
+    t = gcard(700, 210, 40); lg = contain(A + 'case/progressive-dental-logo-new.webp', 580, 150); t.alpha_composite(lg, ((700 - lg.width) // 2, (210 - lg.height) // 2)); return t
+
+def stats_card(t):
+    """Replaces the 12 / 100+ pills: Before 12 to After 100+, digital marketing leads/month."""
+    c = gcard(880, 270, 40); d = ImageDraw.Draw(c)
+    d.text((70, 34), 'BEFORE', font=font(IS, 26), fill=(140, 138, 150)); d.text((520, 34), 'AFTER', font=font(IS, 26), fill=SKY)
+    c.alpha_composite(text_img('12', font(PX, 104), (150, 148, 165)), (66, 66))
+    k1 = ramp(t, 3.35, .25); k2 = ramp(t, 3.75, .3)
+    if k1 > 0:
+        to = text_img('to', font(PS, 52), SKY); to.putalpha(to.split()[3].point(lambda v: int(v * k1))); c.alpha_composite(to, (330, 100))
+    if k2 > 0:
+        r = grad_text('100+', font(PX, 104)); r.putalpha(r.split()[3].point(lambda v: int(v * k2))); c.alpha_composite(r, (516, 66))
+    f = text_img('digital marketing leads/month', font(IM, 32), (110, 108, 122)); c.alpha_composite(f, ((880 - f.width) // 2, 206))
+    return c
+
+def leads_card():
+    """Replaces the before / now leads card (75-78.5 s); captions sit above it."""
+    c = gcard(880, 450, 40); d = ImageDraw.Draw(c)
+    d.rounded_rectangle([34, 30, 404, 190], 26, fill=(240, 240, 245))
+    c.paste(hgrad(370, 160, ((0, (43, 10, 128)), (1, PURPLE))), (476, 30), rmask(370, 160, 26))
+    d.text((58, 44), 'BEFORE', font=font(IS, 24), fill=(140, 138, 150)); d.text((500, 44), 'AFTER', font=font(IS, 24), fill=AQUA)
+    c.alpha_composite(text_img('12', font(PX, 80), (150, 148, 165)), (54, 72)); c.alpha_composite(text_img('100+', font(PX, 80), WHITE), (496, 72))
+    d.text((58, 160), 'digital marketing leads/month', font=font(IM, 22), fill=(120, 118, 130)); d.text((500, 160), 'digital marketing leads/month', font=font(IM, 22), fill=LILAC)
+    to = text_img('to', font(PS, 40), SKY); c.alpha_composite(to, (440 - to.width // 2, 86))
+    d.text((40, 212), 'Where new-patient leads come from now', font=font(PB, 30), fill=PURPLE)
+    for i, (name, n) in enumerate((('Google Business Profile', 35), ('Website forms and booking', 33), ('Google Ads', 30), ('Social media', 2))):
+        y = 262 + i * 44
+        d.text((40, y), name, font=font(IM, 24), fill=INK)
+        d.rounded_rectangle([400, y + 8, 790, y + 24], 8, fill=(236, 238, 246))
+        bw = max(16, int(390 * n / 35)); c.paste(hgrad(bw, 16), (400, y + 8), rmask(bw, 16, 8))
+        d.text((806, y - 2), str(n), font=font(PB, 26), fill=PURPLE)
+    return c
+
+def follow_card():
+    """Replaces the follow card at the end; captions sit above it."""
+    c = gcard(940, 290, 130); d = ImageDraw.Draw(c)
+    ph = Image.open(A + 'team/chris.webp').convert('RGB'); s = min(ph.width, ph.height); ph = ph.crop((0, 0, s, s)).resize((150, 150), Image.LANCZOS)
+    ring = Image.new('RGBA', (170, 170), (0, 0, 0, 0)); m = Image.new('L', (170, 170), 0); ImageDraw.Draw(m).ellipse([0, 0, 169, 169], fill=255)
+    ring.paste(hgrad(170, 170, diag=True), (0, 0), m); m2 = Image.new('L', (150, 150), 0); ImageDraw.Draw(m2).ellipse([0, 0, 149, 149], fill=255)
+    ring.paste(ph, (10, 10), m2); c.alpha_composite(ring, (46, 60))
+    d.text((250, 80), '@firstsearchmktg', font=font(IS, 28), fill=SKY)
+    d.text((250, 120), 'Follow for digital', font=font(PB, 38), fill=PURPLE); d.text((250, 166), 'marketing tips', font=font(PB, 38), fill=PURPLE)
+    bw, bh = 210, 80; c.paste(hgrad(bw, bh), (680, 105), rmask(bw, bh, 40))
+    lab = text_img('Follow', font(PB, 34), WHITE); c.alpha_composite(lab, (680 + (bw - lab.width) // 2, 105 + (bh - lab.height) // 2)); return c
+
+LEADS_CAPS = [(75.0, 'THEY\u2019RE GETTING MORE', (75.0, 75.3, 75.5)), (75.9, 'MARKETING LEADS THAN', (75.9, 76.4, 77.0)), (77.3, 'REFERRAL LEADS', (77.3, 77.7))]
+FOLLOW_CAPS = [(88.4, 'SO FOLLOW ALONG', (88.4, 88.6, 89.1)), (89.4, 'IF YOU WANNA', (89.4, 89.7, 89.8)), (90.0, 'HEAR THE EXACT', (90.0, 90.3, 90.4)), (90.8, 'STRATEGIES', (90.8,)), (91.5, '', ())]
+def caps_from(lst, t):
+    cur = None
+    for c_ in lst:
+        if t + 1e-6 >= c_[0]: cur = c_
+    if not cur or not cur[1]: return None
+    hi = max(i for i, tt in enumerate(cur[2]) if t + 1e-6 >= tt); return caption_img(cur[1], hi)
+
+SRC = [None]
+@lru_cache(None)
+def clean_top(t, h=532):
+    import io
+    png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', SRC[0], '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
+    fr = Image.open(io.BytesIO(png)).convert('RGBA'); out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(fr.crop((0, 0, W, h)), (0, 0)); return out
+
+def pop_cover(canvas, im, cx, cy, k):
+    """Cover an old graphic: starts slightly larger, so the old one never shows around it."""
+    s = lerp(1.06, 1, k)
+    if s != 1: im = im.resize((int(im.width * s), int(im.height * s)), Image.BILINEAR)
+    canvas.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+
+@lru_cache(None)
+def _static(name): return {'logo': logo_tile, 'leads': leads_card, 'follow': follow_card}[name]()
+
+def aroll_overlay(t):
+    if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7 or 88.65 <= t): return None
+    o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if 1.0 <= t < 3.0:   # "help a local dental practice": Progressive's logo
+        k = ramp(t, 1.05, .35); kout = 1 - ramp(t, 2.72, .13)
+        if k > 0 and kout > 0:
+            im = shadowed(_static('logo'), 26, 16, 110)[0]; put(o, im, W / 2, 658, t, 1.05, 'pop', .35)
+            if kout < 1: o.putalpha(o.split()[3].point(lambda v: int(v * kout)))
+    for a_, b_, ref in ((2.75, 3.12, 2.70), (3.88, 4.21, 3.80)):   # the old pills fly in over the title: show the clean top of the frame meanwhile
+        if a_ <= t < b_: o.alpha_composite(clean_top(ref))
+    if 2.82 <= t < 8.9:  # the 12 / 100+ pills become one stats card (y 575-805 covers them)
+        pop_cover(o, shadowed(stats_card(t), 26, 16, 110)[0], W / 2, 650 + 8, ramp(t, 2.82, .12))
+    if 75.0 <= t < 78.7:  # leads card, captions moved above it
+        k = ramp(t, 75.02, .15); kout = 1 - ramp(t, 78.5, .15)
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pop_cover(layer, shadowed(_static('leads'), 26, 16, 110)[0], W / 2, 1300, k)
+        cap = caps_from(LEADS_CAPS, t)
+        if cap: layer.alpha_composite(cap, (0, 990 - 40))
+        if kout < 1: layer.putalpha(layer.split()[3].point(lambda v: int(v * kout)))
+        o.alpha_composite(layer)
+    if t >= 88.65:        # follow card, captions moved above it
+        pop_cover(o, shadowed(_static('follow'), 26, 16, 110)[0], W / 2, 1170 + 8, ramp(t, 88.66, .15))
+        cap = caps_from(FOLLOW_CAPS, t)
+        if cap: o.alpha_composite(cap, (0, 960 - 40))
+    return o
+
 def main():
-    src = sys.argv[1]
+    src = sys.argv[1]; SRC[0] = src
     if sys.argv[2] == '--stills':
         os.makedirs(sys.argv[3], exist_ok=True)
-        for t in [float(x) for x in sys.argv[4].split(',')]: render(t).convert('RGB').save(os.path.join(sys.argv[3], '%05.2f.png' % t))
+        for t in [float(x) for x in sys.argv[4].split(',')]:
+            fr = Image.open(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', src, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout and __import__('io').BytesIO(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', src, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout)).convert('RGBA')
+            ov = aroll_overlay(t)
+            if ov: fr.alpha_composite(ov)
+            if F0 <= t * FPS < F1: fr = render(t)
+            fr.convert('RGB').save(os.path.join(sys.argv[3], '%05.2f.png' % t))
         return
-    out = sys.argv[2]; f_in, f_out = F0 - FADE, F1 + FADE
-    off = f_in / FPS
+    out = sys.argv[2]
+    n = int(float(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip()))
     cmd = ['ffmpeg', '-v', 'error', '-y', '-i', src,
            '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-           '-filter_complex', f'[1:v]setpts=PTS-STARTPTS+{off}/TB[ov];[0:v][ov]overlay=eof_action=pass:format=auto[v]',
+           '-filter_complex', '[1:v]setpts=PTS-STARTPTS[ov];[0:v][ov]overlay=eof_action=pass:format=auto[v]',
            '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
            '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for f in range(f_in, f_out):
-        t = f / FPS
-        if f < F0:                      # fade in over the end of the on-camera part
-            im = render(F0 / FPS, captions=False); a = (f - f_in + 1) / (FADE + 1)
-        elif f >= F1:                   # fade out into the next on-camera part
-            im = render((F1 - 1) / FPS, captions=False); a = 1 - (f - F1 + 1) / (FADE + 1)
-        else: im, a = render(t), 1
-        if a < 1: im.putalpha(int(255 * a))
-        p.stdin.write(im.tobytes())
-        if f % 150 == 0: print('frame', f, '/', f_out, flush=True)
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE); blank = bytes(W * H * 4)
+    for f in range(n):
+        t = f / FPS; im = aroll_overlay(t)
+        if F0 - FADE <= f < F1 + FADE:
+            if f < F0: b_, a = render(F0 / FPS, captions=False), (f - (F0 - FADE) + 1) / (FADE + 1)
+            elif f >= F1: b_, a = render((F1 - 1) / FPS, captions=False), 1 - (f - F1 + 1) / (FADE + 1)
+            else: b_, a = render(t), 1
+            if a < 1: b_.putalpha(b_.split()[3].point(lambda v: int(v * a)))
+            im = b_ if im is None else Image.alpha_composite(im, b_)
+        p.stdin.write(blank if im is None else im.tobytes())
+        if f % 300 == 0: print('frame', f, '/', n, flush=True)
     p.stdin.close(); p.wait(); print('done', out)
 
 if __name__ == '__main__':
