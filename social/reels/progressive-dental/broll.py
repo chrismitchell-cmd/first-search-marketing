@@ -501,6 +501,12 @@ def clean_top(t, h=532):
     png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', SRC[0], '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
     fr = Image.open(io.BytesIO(png)).convert('RGBA'); out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(fr.crop((0, 0, W, h)), (0, 0)); return out
 
+@lru_cache(None)
+def clean_box(t, box):
+    import io
+    png = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', SRC[0], '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
+    fr = Image.open(io.BytesIO(png)).convert('RGBA'); out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(fr.crop(box), box[:2]); return out
+
 def pop_cover(canvas, im, cx, cy, k):
     """Cover an old graphic: starts slightly larger, so the old one never shows around it."""
     s = lerp(1.06, 1, k)
@@ -522,6 +528,7 @@ def aroll_overlay(t):
         if a_ <= t < b_: o.alpha_composite(clean_top(ref))
     if 2.82 <= t < 8.9:  # the 12 / 100+ pills become one stats card (y 575-805 covers them)
         pop_cover(o, shadowed(stats_card(t), 26, 16, 110)[0], W / 2, 650 + 8, ramp(t, 2.82, .12))
+    if 75.10 <= t < 76.3: o.alpha_composite(clean_box(74.9, (975, 1080, 1080, 1630)))   # old card sliding in at the right edge
     if 75.0 <= t < 78.7:  # leads card, captions moved above it
         k = ramp(t, 75.02, .15); kout = 1 - ramp(t, 78.5, .15)
         layer = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pop_cover(layer, shadowed(_static('leads'), 26, 16, 110)[0], W / 2, 1300, k)
