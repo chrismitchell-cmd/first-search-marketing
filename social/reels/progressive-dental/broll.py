@@ -225,7 +225,8 @@ def S():
     e['chip_story'] = chip('Client story')
     e['place'] = text_img('South Portland, ME  ·  Dental practice', font(IM, 40), LILAC)
     # 2 practice photo + pills
-    e['clinic'] = shadowed(framed(os.path.join(HERE, 'clinic.jpg'), 900, 600))[0]
+    team = os.path.join(HERE, 'team.jpg')   # Progressive's team photo; until it is added, the practice photo shows
+    e['clinic'] = shadowed(framed(team if os.path.exists(team) else os.path.join(HERE, 'clinic.jpg'), 900, 600))[0]
     e['pill_team'] = chip('Great team', light=True); e['pill_pat'] = chip('Loyal patients', light=True)
     before = gcard(640, 210, 34); d = ImageDraw.Draw(before)
     d.text((40, 30), 'BEFORE', font=font(IS, 26), fill=SKY)
@@ -268,7 +269,7 @@ def S():
     e['icons_th'] = [icon_tile('seo.webp', 'SEO', 170), icon_tile('advertising.webp', 'Advertising', 170), icon_tile('social.webp', 'Social Media', 170)]
     # 6 maps
     e['map_before'] = framed(os.path.join(HERE, 'map-before.jpg'), 560, 564, 36, 8)
-    e['map_after'] = framed(os.path.join(HERE, 'map-after-part.jpg'), 720, 400, 36, 8)
+    e['map_after'] = framed(os.path.join(HERE, 'map-after.jpg'), 566, 566, 36, 8)   # the whole heatmap, rebuilt without the caption
     e['tag_before'] = chip('Before', light=True); e['tag_now'] = chip('Now')
     e['rank_card'] = gcard(760, 300, 40)
     # 7 social
@@ -356,7 +357,7 @@ def scene_maps(c, t, e):
         put(c, im, W / 2, 880, t, 34.3, 'rise')
         if kb >= 1: put(c, e['tag_before'], 330, 625, t, 34.4)
     if ka > 0:
-        put(c, e['map_after'], W / 2, 860, t, 37.3, 'pop'); put(c, e['tag_now'], 270, 700, t, 37.4)
+        put(c, e['map_after'], W / 2, 880, t, 37.3, 'pop'); put(c, e['tag_now'], 330, 625, t, 37.4)
 
 def scene_social(c, t, e):
     k = ramp(t, 39.15, .45)
@@ -442,6 +443,25 @@ def render(t, captions=True):
 def logo_tile():
     t = gcard(700, 210, 40); lg = contain(A + 'case/progressive-dental-logo-new.webp', 580, 150); t.alpha_composite(lg, ((700 - lg.width) // 2, (210 - lg.height) // 2)); return t
 
+def stat_box(label, value, after):
+    """One stat box: BEFORE 12 or AFTER 100+, digital marketing leads/month."""
+    c = gcard(430, 270, 38) if not after else Image.new('RGBA', (430, 270), (0, 0, 0, 0))
+    if after:
+        c.paste(hgrad(430, 270, diag=True), (0, 0), rmask(430, 270, 38))
+        c.paste(hgrad(414, 254, ((0, (43, 10, 128)), (1, PURPLE)), diag=True), (8, 8), rmask(414, 254, 30))
+    d = ImageDraw.Draw(c)
+    lab = text_img(label, font(IS, 28), AQUA if after else (130, 128, 142), spacing=4); c.alpha_composite(lab, ((430 - lab.width) // 2, 30))
+    v = (text_img(value, font(PX, 120), WHITE) if after else text_img(value, font(PX, 120), (150, 148, 165)))
+    c.alpha_composite(v, ((430 - v.width) // 2, 72))
+    for k, line in enumerate(('digital marketing', 'leads/month')):
+        f = text_img(line, font(IM, 28), LILAC if after else (110, 108, 122)); c.alpha_composite(f, ((430 - f.width) // 2, 196 + k * 0 if k == 0 else 196 + 32))
+    return shadowed(c, 24, 14, 110)[0]
+
+def to_badge():
+    t = text_img('to', font(PB, 40), WHITE); im = Image.new('RGBA', (92, 92), (0, 0, 0, 0))
+    m = Image.new('L', (92, 92), 0); ImageDraw.Draw(m).ellipse([0, 0, 91, 91], fill=255); im.paste(hgrad(92, 92, diag=True), (0, 0), m)
+    im.alpha_composite(t, ((92 - t.width) // 2, (92 - t.height) // 2 - 4)); return shadowed(im, 14, 8, 100)[0]
+
 def stats_card(t):
     """Replaces the 12 / 100+ pills: Before 12 to After 100+, digital marketing leads/month."""
     c = gcard(880, 270, 40); d = ImageDraw.Draw(c)
@@ -514,7 +534,8 @@ def pop_cover(canvas, im, cx, cy, k):
     canvas.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
 
 @lru_cache(None)
-def _static(name): return {'logo': logo_tile, 'leads': leads_card, 'follow': follow_card}[name]()
+def _static(name): return {'logo': logo_tile, 'leads': leads_card, 'follow': follow_card, 'box12': lambda: stat_box('BEFORE', '12', False),
+                           'box100': lambda: stat_box('AFTER', '100+', True), 'to': to_badge}[name]()
 
 def aroll_overlay(t):
     if not (1.0 <= t < 8.9 or 75.0 <= t < 78.7 or 88.65 <= t): return None
@@ -526,8 +547,12 @@ def aroll_overlay(t):
             if kout < 1: o.putalpha(o.split()[3].point(lambda v: int(v * kout)))
     for a_, b_, ref in ((2.75, 3.12, 2.70), (3.88, 4.21, 3.80)):   # the old pills fly in over the title: show the clean top of the frame meanwhile
         if a_ <= t < b_: o.alpha_composite(clean_top(ref))
-    if 2.82 <= t < 8.9:  # the 12 / 100+ pills become one stats card (y 575-805 covers them)
-        pop_cover(o, shadowed(stats_card(t), 26, 16, 110)[0], W / 2, 650 + 8, ramp(t, 2.82, .12))
+    if 2.75 <= t < 8.9:  # the old 12 / 100+ pills: hide them (clean wall), then two separate boxes with "to" between
+        o.alpha_composite(clean_box(2.70, (150, 520, 930, 706)))   # just the old pills' area, clear of Chris's head
+        b12, b100, to = _static('box12'), _static('box100'), _static('to')
+        pop_cover(o, b12, 292, 650, ramp(t, 2.82, .14)) if t >= 2.82 else None
+        if t >= 3.35: put(o, to, W / 2, 650, t, 3.35, 'pop', .2)
+        if t >= 3.88: pop_cover(o, b100, 788, 650, ramp(t, 3.88, .14))
     if 75.10 <= t < 76.3: o.alpha_composite(clean_box(74.9, (975, 1080, 1080, 1630)))   # old card sliding in at the right edge
     if 75.0 <= t < 78.7:  # leads card, captions moved above it
         k = ramp(t, 75.02, .15); kout = 1 - ramp(t, 78.5, .15)
